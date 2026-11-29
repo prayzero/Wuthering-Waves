@@ -3527,4 +3527,5 @@ function renderAll() {
 switchTab('planner', { scroll: false });
 if (window.self !== window.top) document.getElementById('game-switcher')?.setAttribute('hidden', '');
 renderAll();
+document.getElementById('tabs').removeAttribute('inert');
 renderChart();

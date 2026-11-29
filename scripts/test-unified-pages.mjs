@@ -98,8 +98,10 @@ try {
   async function activeFrame(game) {
     await page.waitForURL(url => url.pathname === base.pathname && url.hash === '#' + game);
     const iframe = page.locator('iframe:visible');
-    const ready = game === 'wuwa' ? '#tabs' : '#roster';
-    await iframe.contentFrame().locator(ready).waitFor({ state: 'attached' });
+    // WuWa's tab bar is static HTML. The ownership buttons appear after app.js
+    // has attached the tab handlers and rendered the saved characters.
+    const ready = game === 'wuwa' ? '#roster-grid [data-toggle-own]' : '#roster';
+    await iframe.contentFrame().locator(ready).first().waitFor({ state: 'attached' });
     const frame = await (await iframe.elementHandle()).contentFrame();
     const url = new URL(frame.url());
     assert.equal(url.origin, base.origin);
@@ -114,6 +116,7 @@ try {
   await select('wuwa');
   let frame = await activeFrame('wuwa');
   await frame.locator('[data-tab="roster"]').click();
+  await frame.locator('#tab-roster').waitFor({ state: 'visible' });
   assert.equal(await frame.locator('[data-toggle-own="jiyan"]').getAttribute('aria-pressed'), 'true');
   await frame.locator('[data-toggle-own="verina"]').click();
   assert.deepEqual(await checkLayout(frame), commonColors);
