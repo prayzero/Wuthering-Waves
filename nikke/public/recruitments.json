@@ -1,0 +1,40 @@
+{
+  "region": "KR",
+  "checkedAt": "2026-11-29",
+  "banners": [
+    {
+      "nameKo": "홍련 : 신살",
+      "role": "신규",
+      "startsAt": "2026-11-05T05:00:00+09:00",
+      "endsAt": "2026-11-26T04:59:59+09:00",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8369216"
+    },
+    {
+      "nameKo": "스카이",
+      "role": "신규",
+      "startsAt": null,
+      "startsAfterMaintenanceOn": "2026-11-19",
+      "activeConfirmedAt": "2026-11-19T15:05:13+09:00",
+      "confirmationSource": "https://game.naver.com/lounge/nikke/board/detail/8483981",
+      "endsAt": "2026-12-03T04:59:59+09:00",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8471158"
+    },
+    {
+      "nameKo": "브래디 : 산타 슈톨렌",
+      "role": "신규 · 한정",
+      "startsAt": null,
+      "startsAfterMaintenanceOn": "2026-12-03",
+      "endsAt": "2026-12-24T04:59:59+09:00",
+      "endPrecision": "minute",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8518597"
+    },
+    {
+      "nameKo": "키리 : 블라인드 루돌프",
+      "role": "신규 · 한정",
+      "startsAt": "2026-12-10T05:00:00+09:00",
+      "endsAt": "2026-12-31T23:59:59+09:00",
+      "endPrecision": "minute",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8518799"
+    }
+  ]
+}

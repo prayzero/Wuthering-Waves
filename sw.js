@@ -3,7 +3,7 @@
    배포 시 CACHE_VERSION을 올리면 이전 캐시가 정리됩니다. */
 
 const CACHE_PREFIX = 'wuwa-toolkit-planner-';
-const CACHE_VERSION = 'wuwa-toolkit-planner-v2';
+const CACHE_VERSION = 'wuwa-toolkit-planner-v3';
 const IMAGE_CACHE = 'wuwa-toolkit-planner-images-v1';
 const ACTIVE_CACHES = new Set([CACHE_VERSION, IMAGE_CACHE]);
 const sharedTheme = new URL('../shared/theme.css', self.registration.scope).href;
@@ -13,23 +13,23 @@ const APP_SHELL = [
   './index.html',
   '../shared/theme.css',
   './css/style.css',
-  './css/style.css?v=34',
+  './css/style.css?v=35',
   './css/recommendations.css',
-  './css/recommendations.css?v=34',
+  './css/recommendations.css?v=35',
   './js/data.js',
-  './js/data.js?v=34',
+  './js/data.js?v=35',
   './js/app.js',
-  './js/app.js?v=34',
+  './js/app.js?v=35',
   './js/optimizer.js',
-  './js/optimizer.js?v=34',
+  './js/optimizer.js?v=35',
   './js/teams.js',
-  './js/teams.js?v=34',
+  './js/teams.js?v=35',
   './js/recommendations.js',
-  './js/recommendations.js?v=34',
+  './js/recommendations.js?v=35',
   './css/progress.css',
-  './css/progress.css?v=34',
+  './css/progress.css?v=35',
   './js/progress.js',
-  './js/progress.js?v=34',
+  './js/progress.js?v=35',
   './manifest.webmanifest',
   './icons/app-192.v2.png',
   './icons/app-512.v2.png',

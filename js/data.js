@@ -67,8 +67,7 @@ const CHARACTERS = [
   { id: 'hsin',        name: '여우의 별자리', rarity: 5, element: 'electro', group: 'limited', ver: '3.7', weapon: 'rectifier', role: '딜러', img: 'https://wutheringwaves.kurogames.com/static4.0/assets/xin-4e9f5c0c.webp' },
   // 역할은 공식 전투 스타일(빠른 협주·전도/공명 스킬 피해 부스트)에 따른 플래너 분류입니다.
   { id: 'suoming',     name: '쇄명',       rarity: 5, element: 'electro', group: 'limited', ver: '3.7', weapon: 'sword', role: '서브딜러/서포터', img: 'https://wutheringwaves.kurogames.com/static4.0/assets/suoming-cc986429.webp' },
-  // 3.8 공식 공개: 출시 전 정보이며 상세 일정은 개별 모집 공지 확인 후 갱신합니다.
-  {"id":"lily","name":"릴리","rarity":5,"element":"spectro","group":"limited","ver":"3.8","weapon":"pistols","role":"힐러/서포터","img":"https://wutheringwaves.kurogames.com/static4.0/assets/lily-485d0de8.webp","announced":true,"releaseDate":"2026-11-12","sourceUrl":"https://wutheringwaves.kurogames.com/en/main/news/detail/5725"},
+  { id: 'lily', name: '릴리', rarity: 5, element: 'spectro', group: 'limited', ver: '3.8', weapon: 'pistols', role: '힐러/서포터', img: 'https://wutheringwaves.kurogames.com/static4.0/assets/lily-485d0de8.webp', releaseDate: '2026-11-12', sourceUrl: 'https://wutheringwaves.kurogames.com/en/main/news/detail/5725' },
   // ---- 상시 5성 ----
   { id: 'rover',       name: '방랑자',     rarity: 5, element: 'spectro', group: 'standard', weapon: 'sword',      role: '주인공 (회절/인멸/기류/전도)', img: WG('5') },
   { id: 'calcharo',    name: '카카루',     rarity: 5, element: 'electro', group: 'standard', weapon: 'broadblade', role: '딜러',            img: WG('18') },
@@ -147,9 +146,21 @@ const BANNERS = [
     note: '공식 3.7 이벤트 노트 기준 · 3.7 업데이트 완료 후 시작 · 여우의 별자리 전무 「옥궐에 피는 꽃」' },
   { ver: '3.7', phase: '후반', start: '2026-10-22', end: '2026-11-11', startAt: '2026-10-22T11:00:00+09:00', endAt: '2026-11-11T12:59:59.999+09:00', pickup: ['suoming'], rerun: ['lucilla', 'lynae'], fourStars: ['lumi', 'danjin', 'chixia'],
     note: 'KR 공식 일정: 10-22 11:00 ~ 11-11 12:59 · 전무 「적막한 어둠」·「프리즈 프레임」·「스펙트럼 블래스터」 · 4성 무기: 행진의 서곡·역설의 격류·전우의 의리 (11-09 재확인)' },
-  // 종료일·후반 시작일 미공개. 실제 모집으로 자동 전환하지 않습니다.
-  {"ver":"3.8","phase":"전반","start":"2026-11-12","end":null,"pickup":["lily"],"rerun":["sigrika","qiuyuan"],"announced":true,"sourceUrl":"https://wutheringwaves.kurogames.com/en/main/news/detail/5689","note":"공식 예고 · 3.8 업데이트 완료 후 시작 예정 · 종료일·4성 미공개 · 릴리 전무 「럴러바이」"},
-  {"ver":"3.8","phase":"후반","start":null,"end":null,"pickup":[],"rerun":["xuanling","suisui","hiyuki"],"announced":true,"sourceUrl":"https://wutheringwaves.kurogames.com/en/main/news/detail/5689","note":"공식 예고 · 시작일·종료일·4성 미공개"},
+  // 전반과 선택형은 업데이트 완료 후 개방. confirmedLiveAt은 한국 공식 완료 공지 8451245의 게시 시각입니다.
+  { ver: '3.8', phase: '전반', start: '2026-11-12', startCondition: '업데이트 후', confirmedLiveAt: '2026-11-12T12:00:36+09:00',
+    end: '2026-12-03', endAt: '2026-12-03T10:59:59.999+09:00', pickup: ['lily'], rerun: ['sigrika', 'qiuyuan'],
+    fourStars: ['youhu', 'aalto', 'yangyang'], fourStarWeapons: ['화려한 악곡', '천상의 나선', '굉음'],
+    sourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8443278' },
+  { ver: '3.8', phase: '선택형', start: '2026-11-12', startCondition: '업데이트 후', confirmedLiveAt: '2026-11-12T12:00:36+09:00',
+    end: '2026-12-21', endAt: '2026-12-21T12:59:59.999+09:00', pickup: [], rerun: ['camellya', 'roccia', 'phoebe', 'brant'],
+    fourStars: ['sanhua', 'danjin', 'chixia'], fourStarWeapons: ['야귀의 신념', '판타지 변주', '금주의 수호'],
+    charPityGroup: 'char-select-35', weaponPityGroup: 'weapon-select-35',
+    sourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8443312',
+    weaponSourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8443313',
+    note: '캐릭터·무기 각각 택1. 같은 종류의 선택형 모집끼리 천장을 이월합니다.' },
+  { ver: '3.8', phase: '후반', start: '2026-12-03', startAt: '2026-12-03T11:00:00+09:00',
+    end: '2026-12-21', endAt: '2026-12-21T12:59:59.999+09:00', pickup: [], rerun: ['xuanling', 'suisui', 'hiyuki'],
+    sourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8436623' },
 ];
 
 // 캐릭터명 변경 전 기록과의 호환용 (현 표기 → 예전 표기 목록)

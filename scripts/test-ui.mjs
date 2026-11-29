@@ -137,7 +137,7 @@ assert.doesNotMatch(el('roster-grid').innerHTML, /<script>/);
 search('roster-search', '');
 assert.match(el('roster-grid').innerHTML, /data-toggle-own="verina"/);
 assert.match(el('roster-grid').innerHTML, /data-toggle-own="lily"/);
-assert.match(el('roster-grid').innerHTML, /출시 예정 · 11\/12/);
+assert.doesNotMatch(el('roster-grid').innerHTML, /출시 예정 · 11\/12/);
 assert.equal(ui.characterMatchesSearch(ui.charById('lily'), 'Lily'), true);
 assert.equal(JSON.stringify(ui.getState()), stateBeforeSearch, '검색·필터는 저장된 보유 데이터를 변경하지 않음');
 
@@ -167,8 +167,8 @@ assert.match(el('banner-cards').innerHTML, /data-announced-banner="98.0-공식 �
 assert.match(el('banner-cards').innerHTML, /종료일 미공개/);
 assert.match(el('banner-cards').innerHTML, /공식 공지<\/a>/);
 assert.doesNotMatch(el('banner-cards').innerHTML, /data-banner="98.0-공식 예고 검사"/);
-assert.match(el('banner-cards').innerHTML, /data-announced-banner="3\.8-전반"/);
-assert.match(el('banner-cards').innerHTML, /data-announced-banner="3\.8-후반"/);
+assert.match(el('banner-cards').innerHTML, /data-upcoming-banner="3\.8-전반"/);
+assert.match(el('banner-cards').innerHTML, /data-upcoming-banner="3\.8-후반"/);
 assert.doesNotMatch(el('banner-cards').innerHTML, /data-banner="3\.8-(전반|후반)"/);
 // Current starts compact; all history remains available without changing saved records.
 assert.match(el('banner-cards').innerHTML, /data-banner="3\.6-후반"/);

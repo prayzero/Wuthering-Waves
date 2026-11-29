@@ -248,7 +248,7 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
           {mode === "guide" && plan.pendingOwned.length > 0 && (
             <section className="arena-review" aria-labelledby="arena-review-title">
               <h3 id="arena-review-title">보유 니케의 편성 검토</h3>
-              <p className="arena-review__intro">아래 니케는 보유 목록에 정상 반영돼 있습니다. 아레나용 5인 조합이 확인되지 않아 추천팀 수에는 포함하지 않습니다.</p>
+              <p className="arena-review__intro">아레나 5인 조합이 확인되지 않은 보유 니케입니다.</p>
               <div className="arena-review__grid">
                 {plan.pendingOwned.map((review) => (
                   <article className="arena-review__card" key={review.nikke.id} aria-labelledby={`arena-review-${review.nikke.id}`}>
@@ -281,7 +281,7 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
             <div className="arena-favorites">
               <fieldset>
                 <legend>애장품 최종 단계 완료</legend>
-                <p id="arena-favorite-help">완료한 니케만 체크해 주세요. 일부 공략의 최소 단계보다 보수적으로 적용한 조건입니다. 두 모드가 같은 설정을 사용하며, 자체 계산에서는 해당 애장품 효과나 편성 조건에 반영됩니다.</p>
+                <p id="arena-favorite-help">완료한 애장품을 선택하세요. 두 추천 방식 모두 최종 단계 기준으로 계산합니다.</p>
                 <div className="arena-favorites__options">
                   {eligibleFavorites.map((nikke) => (
                     <label key={nikke.id} className={"arena-favorite" + (favoriteIds.has(nikke.id) ? " arena-favorite--checked" : "")}>
@@ -291,7 +291,6 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
                   ))}
                 </div>
               </fieldset>
-              <p className="arena-favorites__save">보유 등록과 별도로 이 기기에 저장됩니다.</p>
             </div>
           )}
           {storageMessage && <p className="arena-storage-message" role="status">{storageMessage}</p>}
@@ -299,12 +298,12 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
           {plan.teams.length > 0 ? (
             <div className="arena-teams" aria-label="중복 없이 함께 편성할 추천팀">
               {plan.teams.map((team, index) => <CandidateCard key={team.id} team={team} label={"추천 " + String(index + 1).padStart(2, "0") + "팀"} scope="selected" onViewNikke={onViewNikke} />)}
-              {plan.teams.length < 3 && <div className="arena-open-slot"><span aria-hidden="true">+ {3 - plan.teams.length}</span><p>검토한 조합 중 중복 없이 추가할 팀이 부족합니다.<br />아래 후보에서 미보유 니케와 애장품 조건을 확인해 주세요.</p></div>}
+              {plan.teams.length < 3 && <div className="arena-open-slot"><span aria-hidden="true">+ {3 - plan.teams.length}</span><p>추가 편성에 필요한 니케와 애장품은 아래 후보에서 확인하세요.</p></div>}
             </div>
           ) : (
             <div className="arena-empty arena-empty--compact">
                 <h3>아직 조건이 맞는 공략 조합이 없습니다.</h3>
-              <p>애장품 완료 여부와 아래 후보의 부족 조건을 확인해 주세요. 보유 목록을 바꾸면 추천도 함께 갱신됩니다.</p>
+              <p>아래 후보에서 필요한 니케와 애장품을 확인하세요.</p>
               <a className="arena-link" href="#roster">보유 목록 확인 <span aria-hidden="true">↓</span></a>
             </div>
           )}
@@ -313,7 +312,7 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
             <CandidateGroup title="부족 조건이 있는 후보" description="미보유 니케 또는 확인하지 않은 애장품이 있는 조합입니다. 실제 편성 전 표시된 조건을 충족해야 합니다." candidates={plan.nearMatches} scope="near" onViewNikke={onViewNikke} />
           </div>
           <div className="arena-export">
-            <div><span className="arena-detail-label">편성 메모</span><p>추천팀의 자리 순서와 첫 버스트를 텍스트로 가져가세요.</p></div>
+            <div><span className="arena-detail-label">편성 메모</span></div>
             <button type="button" className="arena-button arena-button--primary" disabled={plan.teams.length === 0 || copying} onClick={copyPlan}>{copying ? "복사 중…" : "추천 " + plan.teams.length + "팀 복사"}<span aria-hidden="true">↗</span></button>
           </div>
           <p className="arena-copy-status" role="status" aria-live="polite">{currentCopyResult ? currentCopyResult.success ? "추천 " + plan.teams.length + "팀을 복사했습니다." : "자동 복사를 사용할 수 없습니다. 아래 텍스트를 선택해 직접 복사해 주세요." : ""}</p>

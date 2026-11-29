@@ -107,6 +107,51 @@ test("empty ownership prompts registration without invented teams", async (t) =>
   assert.equal(await page.locator(".arena-review").count(), 0);
 });
 
+test("Korean recruitment separates upcoming picks and expires them at the announced boundary", async (t) => {
+  const page = await session(t, { viewport: { width: 320, height: 820 } });
+  await page.clock.install({ time: new Date("2026-11-29T12:00:00+09:00") });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const current = page.locator(".recruitment__body");
+  const scheduled = page.locator(".recruitment__upcoming");
+  await current.getByText("스카이", { exact: true }).waitFor();
+  assert.match(await current.innerText(), /12월 3일.*04:59:59/);
+  assert.equal(await current.getByRole("link", { name: "공식 공지" }).getAttribute("href"),
+    "https://game.naver.com/lounge/nikke/board/detail/8471158");
+  assert.doesNotMatch(await current.innerText(), /홍련|브래디|키리/);
+  await scheduled.locator("summary").click();
+  assert.match(await scheduled.innerText(), /브래디 : 산타 슈톨렌/);
+  assert.match(await scheduled.innerText(), /키리 : 블라인드 루돌프/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.clock.pauseAt(new Date("2026-12-03T04:59:59+09:00"));
+  assert.match(await current.innerText(), /스카이/);
+  await page.clock.runFor(1000);
+  await current.getByText("현재 확인된 모집이 없습니다.").waitFor();
+  assert.match(await scheduled.innerText(), /개시 확인 대기/);
+  await page.clock.setSystemTime(new Date("2026-12-10T05:00:00+09:00"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await current.getByText("키리 : 블라인드 루돌프", { exact: true }).waitFor();
+  assert.doesNotMatch(await current.innerText(), /스카이|브래디/);
+});
+
+test("released Sky is searchable, can be owned and has sourced individual settings", async (t) => {
+  const page = await session(t);
+  await page.getByRole("searchbox").fill("스카이");
+  await page.getByRole("button", { name: "스카이 보유 등록", exact: true }).click();
+  await page.getByRole("button", { name: /스카이.*세팅 보기/ }).click();
+  const dialog = page.getByRole("dialog", { name: "스카이" });
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /렐릭 베어/);
+  assert.match(await dialog.innerText(), /2026-11-29/);
+  assert.equal(await dialog.getByRole("link", { name: /공식 스킬 소개/ }).getAttribute("href"),
+    "https://game.naver.com/lounge/nikke/board/detail/8479216");
+  assert.ok(await dialog.locator('a[href="https://www.prydwen.gg/nikke/characters/sky"]').count() > 0);
+  await page.keyboard.press("Escape");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator('#roster[data-ready="true"]').waitFor({ state: "attached" });
+  await page.getByRole("searchbox").fill("Sky");
+  await page.getByRole("button", { name: "스카이 보유 해제", exact: true }).waitFor();
+});
+
 test("opening the roster preserves an unreadable save and blocked writes are reported", async (t) => {
   const page = await session(t);
   await page.evaluate(key => localStorage.setItem(key, "{broken"), ownedKey);

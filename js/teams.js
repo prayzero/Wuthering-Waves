@@ -2,6 +2,21 @@
    출처와 조건: 각 항목 및 docs/party-sources-2026-10-23.md, docs/party-sources-2026-10-30.md, docs/party-sources-2026-11-09.md */
 const PARTY_RECOMMENDATIONS = [
   {
+    id: 'hsin-suoming-lily', members: ['hsin', 'suoming', 'lily'], label: '합일 · 릴리 지원',
+    reason: '쇄명과 릴리가 여우의 별자리의 합일 공격을 지원하고 릴리가 파티를 회복합니다.',
+    condition: '릴리의 강공격 후 반주로 교대해 합일 버프를 전달합니다.',
+    sources: [{ label: 'Prydwen · 릴리 합일 조합', url: 'https://www.prydwen.gg/wuthering-waves/characters/lily', kind: 'community' }],
+    verifiedAt: '2026-11-29',
+  },
+  {
+    id: 'sigrika-qiuyuan-lily', members: ['sigrika', 'qiuyuan', 'lily'], label: '시그리카 · 에코 스킬',
+    reason: '구원과 릴리가 시그리카의 에코 스킬 피해를 지원합니다.',
+    condition: '릴리의 반주 버프를 받은 시그리카가 필드에서 공격합니다.',
+    sources: [{ label: 'Prydwen · 시그리카 조합', url: 'https://www.prydwen.gg/wuthering-waves/characters/sigrika', kind: 'community' },
+      { label: 'Prydwen · 릴리 지원 효과', url: 'https://www.prydwen.gg/wuthering-waves/characters/lily', kind: 'community' }],
+    verifiedAt: '2026-11-29',
+  },
+  {
     "id": "aemeath-tune-rupture",
     "members": [
       "aemeath",

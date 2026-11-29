@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ArenaPlanner from "./arena-planner";
+import CurrentRecruits from "./current-recruits";
 import { getCubeDetails, type CubeId, type CubeRecommendation } from "./cube-catalog";
 import { createGearLayout } from "./gear-layout.mjs";
 import cubesJson from "./cubes.json";
@@ -18,6 +19,7 @@ type Nikke = {
   nameKo: string;
   image: string;
   artwork: string;
+  profileSource?: string;
   class: NikkeClass;
   weapon: Weapon;
   burst: string;
@@ -457,6 +459,7 @@ export default function RosterArchive() {
           </nav>
         </section>
 
+        <CurrentRecruits />
         {rosterStorageMessage && <p role="status" className="roster-storage-message">{rosterStorageMessage}</p>}
         <ArenaPlanner
           roster={roster}
@@ -474,7 +477,7 @@ export default function RosterArchive() {
           <div className="section-heading">
             <div>
               <h2 id="roster-title">니케 목록</h2>
-              <p>일러스트를 눌러 보유 여부를 바꾸고, 세팅 보기에서 오버로드와 큐브를 확인하세요.</p>
+              <p>초상화를 누르면 보유 여부가 바뀝니다.</p>
             </div>
             <div className="section-tools">
               <button type="button" className="text-button" onClick={exportRoster} disabled={!ownedCount}>목록 내보내기</button>
@@ -534,7 +537,7 @@ export default function RosterArchive() {
           </div>
 
           <div className="result-row">
-            <p><strong>{filteredRoster.length}</strong> NIKKES FOUND</p>
+            <p>검색 결과 <strong>{filteredRoster.length}</strong>명</p>
             <p><span className="legend-swatch owned" /> 보유 <span className="legend-swatch" /> 미보유</p>
           </div>
 
@@ -570,7 +573,7 @@ export default function RosterArchive() {
                       <h3>{nikke.nameKo}</h3>
                       <p>{nikke.name}</p>
                       <div className="card-cube">
-                        <span>CUBE 01</span>
+                        <span>추천 큐브</span>
                         <strong>{primaryCube?.name.replace(/ 큐브$/, "") ?? "추천 근거 부족"}</strong>
                       </div>
                       <button
@@ -599,16 +602,6 @@ export default function RosterArchive() {
           )}
         </section>
 
-        <section className="guide-section" aria-labelledby="guide-title">
-          <div>
-            <h2 id="guide-title">12칸을 낭비하지 않는 법</h2>
-          </div>
-          <div className="guide-grid">
-            <article><span>01</span><h3>4부위 × 3옵션</h3><p>머리·몸통·팔·다리의 세 줄을 그대로 배치합니다. 목표 개수 밖은 자유 옵션으로 표시됩니다.</p></article>
-            <article><span>02</span><h3>기믹별 개별 추천</h3><p>막탄, 차지 임계값, 지속 사격, HP 스케일링을 반영해 오버로드와 조건별 큐브 후보를 함께 제시합니다.</p></article>
-            <article><span>03</span><h3>투자 우선도 표시</h3><p>META부터 재설정 비추천까지 구분해 커스텀 모듈을 어디에 먼저 쓸지 보여줍니다.</p></article>
-          </div>
-        </section>
         <section id="cube-update" className="cube-update-section" aria-labelledby="cube-update-title">
           <div className="cube-update-heading">
             <div>
@@ -633,7 +626,6 @@ export default function RosterArchive() {
       </main>
 
       <footer>
-        <div className="footer-brand"><span>{"//"}</span> NIKKE OVERLOAD ARCHIVE</div>
         <p>비공식·비상업 팬 프로젝트입니다. NIKKE의 캐릭터·명칭·이미지 권리는 © Proxima Beta Pte. Limited, © SHIFT UP CORP. 및 각 라이선스 제공자에게 있습니다.</p>
         <div className="footer-links">
           <a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Category:Playable_characters" target="_blank" rel="noreferrer">명단·이미지 참고</a>
@@ -675,6 +667,7 @@ export default function RosterArchive() {
                   <b>BURST {selected.burst}</b><b>{selected.weapon}</b><b>{classLabels[selected.class]}</b><b>{selectedBuild.mode}</b>
                 </div>
                 <a className="artwork-source" href={selected.artwork} target="_blank" rel="noreferrer">전신 일러스트 보기 ↗</a>
+                {selected.profileSource && <a className="artwork-source" href={selected.profileSource} target="_blank" rel="noreferrer">공식 스킬 소개 ↗</a>}
               </div>
             </div>
 
@@ -728,7 +721,7 @@ export default function RosterArchive() {
             )}
 
             <div className="loadout-heading">
-              <div><p>RECOMMENDED OVERLOAD</p><h3>{selectedBuild.primary.length ? "4부위 목표 배치 예시" : selectedBuild.alternatives.length ? "추천 옵션 · 줄 수 미지정" : "오버로드 목표 미지정"}</h3></div>
+              <div><h3>{selectedBuild.primary.length ? "오버로드 · 4부위 목표 배치" : selectedBuild.alternatives.length ? "추천 옵션 · 줄 수 미지정" : "오버로드 목표 미지정"}</h3></div>
               {selectedBuild.primary.length > 0 && <span>4 × 3</span>}
             </div>
 
@@ -747,7 +740,7 @@ export default function RosterArchive() {
                         >
                           <span>0{optionIndex + 1}</span>
                           <strong>{isTargetSlot ? statLabels[target.stat] : "자유 옵션"}</strong>
-                          <small>{isTargetSlot ? `${target.count}/4 목표` : "KEEP / FLEX"}</small>
+                          {isTargetSlot && <small>{target.count}/4 목표</small>}
                         </li>
                       );
                     })}
@@ -762,7 +755,7 @@ export default function RosterArchive() {
                 <span>{selectedBuild.mode}</span>
                 <span>{reviewLabel(selectedBuild)}</span>
               </div>
-              {selectedBuild.primary.length > 0 && <p>CORE TARGET · 4부위 합산</p>}
+              {selectedBuild.primary.length > 0 && <p>4부위 합계</p>}
               <div className="core-targets">
                 {selectedBuild.primary.map((target) => (
                   <span key={target.stat}>{statShortLabels[target.stat]} ×{target.count}</span>
@@ -778,7 +771,7 @@ export default function RosterArchive() {
 
             <div className="drawer-caution">
               <span aria-hidden="true">!</span>
-              <p><strong>자료 확인 {selectedBuild.verifiedAt}</strong>{selectedBuild.primary.length > 0 ? "목표 줄 수를 4부위에 배치한 예시이며 부위 순서는 무관합니다. " : "목표 미지정은 최적 세팅이 확정되었다는 뜻이 아닙니다. "}큐브·파티·보스·PvP 임계값에 따라 최종 세팅은 달라질 수 있습니다. 날짜는 공략 게시일이 아닌 이 아카이브의 확인일입니다.</p>
+              <p><strong>자료 확인 {selectedBuild.verifiedAt}</strong>{selectedBuild.primary.length > 0 ? "목표 줄 수는 4부위 합계입니다. 부위별 위치는 바꿀 수 있습니다." : "공략에서 목표 줄 수를 지정하지 않았습니다."}</p>
             </div>
 
             <button type="button" className={`drawer-owned ${ownedIds.has(selected.id) ? "active" : ""}`} aria-pressed={ownedIds.has(selected.id)} disabled={!hydrated} onClick={() => toggleOwned(selected)}>

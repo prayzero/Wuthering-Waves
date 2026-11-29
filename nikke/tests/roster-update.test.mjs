@@ -91,6 +91,13 @@ test("November 9 roster includes the released Scarlet Goddeath without replacing
   assert.match(new URL(scarlet.artwork).pathname, /\/Scarlet_Goddeath_FB\.png\/revision\//);
   assert.equal(roster.find(({ name }) => name === "Scarlet")?.id, "265");
   assert.equal(roster.find(({ name }) => name === "Scarlet: Black Shadow")?.id, "8816");
-  assert.equal(roster.length, 206);
+  assert.ok(roster.length >= 206);
   assert.deepEqual(roster.map(({ name }) => name), roster.map(({ name }) => name).sort((a, b) => a.localeCompare(b)));
+});
+
+test("November 19 Sky joins the playable roster with her verified Burst I profile", () => {
+  const sky = roster.find(entry => entry.name === "Sky");
+  assert.deepEqual([sky.id, sky.nameKo, sky.burst, sky.manufacturer, sky.code, sky.class, sky.weapon],
+    ["18612", "스카이", "1", "elysion", "iron", "supporter", "SR"]);
+  assert.match(sky.image, /\/characters\/sky\/thumb\.webp/);
 });

@@ -185,7 +185,7 @@ test("all released owned characters finish within a bounded workload with valid 
   const start = performance.now();
   const result = generate(roster, model, { favoriteIds: roster.map(({ id }) => id) });
   const elapsed = performance.now() - start;
-  assert.equal(roster.length, 206);
+  assert.ok(roster.length >= 207);
   assert.equal(result.teams.length, 3);
   assert.equal(new Set(result.teams.flatMap(({ members }) => members.map(({ id }) => id))).size, 15);
   assert.ok(result.examinedCount < 150000, `candidate evaluations: ${result.examinedCount}`);

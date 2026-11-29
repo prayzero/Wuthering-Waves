@@ -1,5 +1,32 @@
 [
   {
+    "name": "Sky",
+    "checkedAt": "2026-11-29",
+    "sources": [
+      { "label": "Prydwen · 스카이 투자 가이드", "url": "https://www.prydwen.gg/nikke/characters/sky" },
+      { "label": "니케허브 · 스카이 세팅", "url": "https://nikkehub.com/nikkes/sky" }
+    ],
+    "overload": {
+      "primary": [{ "stat": "maxAmmo", "count": 1, "grade": "ideal" }],
+      "alternatives": ["attack", "element"],
+      "avoid": [],
+      "priority": "low",
+      "mode": "보스·수동 속사",
+      "note": "버스트 게이지를 채우는 수동 속사 운용은 장탄 1줄을 고려합니다. 지원 중심이면 공격력 버프를 위해 장비 레벨을 먼저 올립니다.",
+      "confidence": "guide",
+      "reviewStatus": "reviewed"
+    },
+    "cube": {
+      "primary": "resilience",
+      "alternatives": ["bastion"],
+      "pvp": [],
+      "mode": "보스",
+      "note": "렐릭 베어로 재장전 공백을 줄입니다. 장탄 수가 충분히 높으면 탄환을 환급하는 택티컬 베어도 선택할 수 있습니다.",
+      "confidence": "guide",
+      "reviewStatus": "reviewed"
+    }
+  },
+  {
     "name": "Belorta: Pumpkin Witch",
     "checkedAt": "2026-10-23",
     "sources": [{ "label": "Prydwen 개별 투자·운용 가이드", "url": "https://www.prydwen.gg/nikke/characters/belorta-pumpkin-witch" }],

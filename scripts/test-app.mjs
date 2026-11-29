@@ -58,11 +58,14 @@ const localStorageStub = {
 };
 
 const RealDate = Date;
+const initialClock = RealDate.parse('2026-07-16T12:00:00+09:00');
+let clockNow = initialClock;
+let scheduledClock;
 class FixedDate extends RealDate {
   constructor(...args) {
-    super(...(args.length ? args : ['2026-07-16T12:00:00+09:00']));
+    super(...(args.length ? args : [clockNow]));
   }
-  static now() { return new RealDate('2026-07-16T12:00:00+09:00').getTime(); }
+  static now() { return clockNow; }
 }
 
 const context = vm.createContext({
@@ -73,7 +76,10 @@ const context = vm.createContext({
   navigator: {},
   window: { addEventListener() {}, scrollTo() {}, innerWidth: 1280, innerHeight: 720 },
   confirm: () => true,
-  setTimeout: () => 1,
+  setTimeout(fn, delay) {
+    if (fn.name === 'syncBannerClock') scheduledClock = { fn, delay };
+    return 1;
+  },
   clearTimeout() {},
 });
 
@@ -86,9 +92,9 @@ vm.runInContext(`${dataSource}\n${appSource}\n;globalThis.__qa = {
   calculateProgressionWaveplates,
   applyRecordSideEffects, revertRecordSideEffects, rebaseRecordEffectsForDeletion, esc,
   partyRoleKey, memberPlacementIssue, generalModeConflicts, setMember, openPicker, bannerIsActive, bannerIsUpcoming,
-  renderBannerCards: () => {
+  renderBannerCards: (now) => {
     if (typeof historyFilter !== 'undefined') historyFilter = 'all';
-    renderBannerCards();
+    renderBannerCards(now);
   },
   renderPlannerOverview, handleQuickNavigation, save, cycleInfo, contentDateEnd, contentToday, renderContents,
   contentDataInfo: (value, date) => contentDataInfo(JSON.parse(JSON.stringify(value)), date),
@@ -481,6 +487,48 @@ assert.equal(app.bannerIsActive({ ...timedBanner, leaked: true }, Date.parse('20
 assert.equal(app.bannerIsActive({ start: '2026-07-16', end: '2026-07-16' }), true, '시각 없는 과거 배너 날짜 호환');
 
 const originalBanners = app.getBanners();
+const current38 = originalBanners.filter(b => b.ver === '3.8');
+const active38 = date => current38.filter(b => app.bannerIsActive(b, Date.parse(date))).map(b => b.phase).join();
+assert.equal(active38('2026-11-12T00:00:00+09:00'), '', '업데이트를 확인하기 전에는 자정에 진행 중으로 전환하지 않음');
+assert.equal(active38('2026-11-12T12:00:36+09:00'), '전반,선택형');
+assert.equal(active38('2026-12-03T10:59:59.999+09:00'), '전반,선택형');
+assert.equal(active38('2026-12-03T11:00:00+09:00'), '선택형,후반');
+assert.equal(active38('2026-12-21T12:59:59.999+09:00'), '선택형,후반');
+assert.equal(active38('2026-12-21T13:00:00+09:00'), '');
+const previousState = app.getState();
+const oldSelection = app.normalizeStateData({ parties: [], pity: {
+  selectedCharGroup: 'char-select-35', selectedWeaponGroup: 'weapon-select-35',
+  charGroups: { 'char-select-35': { count: 49, guaranteed: true } },
+  weaponGroups: { 'weapon-select-35': { count: 31 } },
+}, records: [{ id: 'old-select', season: '3.5-선택형', type: 'char', charId: 'jiyan', copy: 0, pulls: 60 }] });
+const select38 = current38.find(b => b.phase === '선택형');
+assert.equal(oldSelection.pity.charGroups[select38.charPityGroup].count, 49);
+assert.equal(oldSelection.pity.charGroups[select38.charPityGroup].guaranteed, true);
+assert.equal(oldSelection.pity.weaponGroups[select38.weaponPityGroup].count, 31);
+assert.equal(oldSelection.records[0].season, '3.5-선택형');
+app.setState(oldSelection);
+const beforeBoundary = JSON.stringify(app.getState());
+clockNow = Date.parse('2026-12-03T10:59:59.999+09:00');
+documentStub.listeners.visibilitychange[0]();
+assert.equal(scheduledClock.delay, 1);
+const overview = () => elements.get('planner-overview').innerHTML;
+const history = () => elements.get('banner-cards').innerHTML;
+assert.match(overview(), /릴리<\/b>[^]*?럴러바이/);
+assert.match(overview(), /카멜리아<\/b>[^]*?날카로운 봄/);
+assert.match(history(), /data-upcoming-banner="3\.8-후반"/);
+clockNow++;
+scheduledClock.fn();
+assert.doesNotMatch(overview(), /럴러바이/);
+assert.match(overview(), /서린 불꽃/);
+assert.match(history(), /data-banner="3\.8-후반"/);
+assert.doesNotMatch(history(), /data-banner="3\.8-전반"/);
+clockNow = Date.parse('2026-12-21T13:00:00+09:00');
+documentStub.listeners.visibilitychange[0]();
+assert.match(overview(), /현재 확인된 픽업 일정이 없습니다/);
+assert.equal(JSON.stringify(app.getState()), beforeBoundary, '마감, 탭 복귀, 선택형 이월 후 기존 기록 보존');
+app.setState(previousState);
+clockNow = initialClock;
+documentStub.listeners.visibilitychange[0]();
 const overviewState = app.normalizeStateData({
   owned: { jingran: true, qingxiao: true },
   parties: [
@@ -497,14 +545,16 @@ app.replaceBanners([
 ]);
 app.renderPlannerOverview(Date.parse('2026-09-16T12:00:00+09:00'));
 const overviewHtml = elements.get('planner-overview').innerHTML;
-assert.match(overviewHtml, /Ver 3\.6 · 후반/, '대시보드는 현재 진행 중인 가장 최근 픽업만 표시');
-assert.doesNotMatch(overviewHtml, /Ver 이전|Ver 미확정/, '중복 진행 중 과거 픽업과 예고는 대시보드에서 제외');
+assert.match(overviewHtml, /Ver 3\.6 · 후반/, '대시보드는 현재 진행 중인 모든 픽업 표시');
+assert.match(overviewHtml, /Ver 이전/, '기간이 겹치는 두 번째 픽업 표시');
+assert.doesNotMatch(overviewHtml, /Ver 미확정/, '미확정 픽업 제외');
 assert.match(overviewHtml, /경연/, '신규 공명자 표시');
-assert.match(overviewHtml, /히유키 · 모니에 복각/, '복각 공명자 함께 표시');
+assert.match(overviewHtml, /히유키<\/b>.*?복각[\s\S]*?서린 불꽃/);
+assert.match(overviewHtml, /모니에<\/b>.*?복각[\s\S]*?별하늘 연산 측정기/);
 assert.match(overviewHtml, /보유 캐릭터 2명/, '대시보드 보유 캐릭터 수');
 assert.match(overviewHtml, /편성 파티 1개/, '빈 파티는 편성 파티 수에서 제외');
 assert.match(overviewHtml, /픽업 계획 1개/, '대시보드 픽업 계획 수');
-assert.match(overviewHtml, /&lt;img onerror=&quot;alert\(1\)&quot;&gt;/, '배너 안내 HTML 이스케이프');
+assert.doesNotMatch(overviewHtml, /<img onerror=/, '안전하지 않은 배너 메모는 홈에 표시하지 않음');
 app.renderPlannerOverview(Date.parse('2027-01-01T12:00:00+09:00'));
 assert.match(elements.get('planner-overview').innerHTML, /현재 확인된 픽업 일정이 없습니다/, '확정 픽업이 없을 때 빈 상태');
 overviewState.owned.qingxiao = false;
@@ -557,7 +607,7 @@ app.setState(app.normalizeStateData({
     { id: 'rerun-hiyuki', season: '3.6-후반', type: 'char', charId: 'hiyuki', copy: 1, pulls: 60 },
   ],
 }));
-app.renderBannerCards();
+app.renderBannerCards(Date.parse('2026-11-29T12:00:00+09:00'));
 const bannerHtml = elements.get('banner-cards').innerHTML;
 assert.equal((bannerHtml.match(/data-del-record="legacy-hiyuki"/g) || []).length, 1,
   '이름 기반 과거 기록은 복각 카드에 중복 표시하지 않음');

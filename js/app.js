@@ -1164,6 +1164,7 @@ function pityGroupLabel(type, id) {
   if (id === defaultId) return type === 'char' ? '일반 캐릭터 이벤트' : '일반 전무 이벤트';
   const field = type === 'char' ? 'charPityGroup' : 'weaponPityGroup';
   const banner = BANNERS.find(b => b[field] === id);
+  if (banner?.phase === '선택형') return type === 'char' ? '여정이 남긴 캐릭터 튜닝' : '여정이 남긴 무기 튜닝';
   return banner ? `Ver ${banner.ver} ${banner.phase}` : id;
 }
 
@@ -1179,19 +1180,39 @@ function findBannerBySeason(season) {
   return BANNERS.find(b => !b.leaked && !b.announced && bannerSeasonNames(b).includes(season)) || null;
 }
 
+function bannerStartTime(banner) {
+  return Date.parse(banner.startAt || banner.confirmedLiveAt || `${banner.start}T00:00:00+09:00`);
+}
+
+function bannerEndTime(banner) {
+  return Date.parse(banner.endAt || `${banner.end}T23:59:59.999+09:00`);
+}
+
 function bannerIsActive(banner, now = Date.now()) {
   if (!banner || banner.leaked || banner.announced || !validDate(banner.start) || !validDate(banner.end)) return false;
-  const start = Date.parse(banner.startAt || `${banner.start}T00:00:00+09:00`);
-  const end = Date.parse(banner.endAt || `${banner.end}T23:59:59.999+09:00`);
-  return start <= now && now <= end;
+  return bannerStartTime(banner) <= now && now <= bannerEndTime(banner);
 }
 
 function bannerIsUpcoming(banner, now = Date.now()) {
   if (banner?.announced === true) return !validDate(banner.end) ||
     now <= Date.parse(banner.endAt || `${banner.end}T23:59:59.999+09:00`);
   if (!banner || banner.leaked || !validDate(banner.start) || !validDate(banner.end)) return false;
-  const start = banner.startAt ? Date.parse(banner.startAt) : Date.parse(`${banner.start}T00:00:00+09:00`);
-  return Number.isFinite(start) && now < start;
+  return now < bannerStartTime(banner);
+}
+
+function bannerPeriod(banner) {
+  const start = [fmtDate(banner.start), banner.startCondition || banner.startAt?.slice(11, 16)].filter(Boolean).join(' ');
+  const end = [fmtDate(banner.end), banner.endAt?.slice(11, 16)].filter(Boolean).join(' ');
+  return `${start} ~ ${end}${banner.startAt || banner.endAt ? ' (한국 시간)' : ''}`;
+}
+
+function bannerSourceLink(url, label = '공식 공지') {
+  const source = contentSourceUrl(url);
+  return source ? `<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : '';
+}
+
+function featuredWeapons(banner) {
+  return [...(banner.pickup || []), ...(banner.rerun || [])].map(id => SIG_WEAPONS[id]).filter(Boolean);
 }
 
 function bannerContainsRecordTarget(banner, rec) {
@@ -1280,42 +1301,42 @@ document.addEventListener('click', handleQuickNavigation);
 
 /* ---------------- 홈 대시보드 ---------------- */
 
+function renderPickupSummary(banner) {
+  const ids = [...(banner.pickup || []), ...(banner.rerun || [])];
+  const rows = ids.map(id => {
+    const character = charById(id);
+    if (!character) return '';
+    const kind = banner.phase === '선택형' ? '' : (banner.pickup || []).includes(id) ? '신규' : '복각';
+    return `<div class="overview-pair">
+      <dt>${avatarHTML(character, { small: true })}<span><b>${esc(character.name)}</b>${kind ? ' <small>' + kind + '</small>' : ''}</span></dt>
+      <dd>${esc(SIG_WEAPONS[id] || '미확인')}</dd>
+    </div>`;
+  }).join('');
+  return `<section class="overview-pickup" aria-label="Ver ${esc(banner.ver)} ${esc(banner.phase)} 픽업">
+    <div class="overview-banner-top"><h2>Ver ${esc(banner.ver)} · ${esc(banner.phase)}${banner.phase === '선택형' ? ' 복각 (택1)' : ''}</h2><span class="badge live">진행 중</span></div>
+    <div class="overview-pair overview-pair-labels" aria-hidden="true"><span>공명자</span><span>전용무기</span></div>
+    <dl class="overview-pairs" aria-label="픽업 공명자와 전용무기">${rows}</dl>
+    <div class="overview-banner-dates">${esc(bannerPeriod(banner))} ${bannerSourceLink(banner.sourceUrl)}</div>
+  </section>`;
+}
+
 function renderPlannerOverview(now = Date.now()) {
   const wrap = document.getElementById('planner-overview');
   if (!wrap) return;
   const characters = allChars();
   const owned = characters.filter(character => isOwned(character.id)).length;
   const parties = state.parties.filter(party => party.members.some(Boolean)).length;
-  const activeBanner = BANNERS.filter(banner => bannerIsActive(banner, now))
-    .sort((a, b) => Date.parse(b.startAt || b.start) - Date.parse(a.startAt || a.start))[0];
+  const activeBanners = BANNERS.filter(banner => bannerIsActive(banner, now))
+    .sort((a, b) => bannerEndTime(a) - bannerEndTime(b) || bannerStartTime(b) - bannerStartTime(a));
   let bannerMarkup = `
     <div class="overview-banner-empty">
       <h2>픽업 일정</h2>
       <p>현재 확인된 픽업 일정이 없습니다.</p>
       <button type="button" class="text-btn" data-go-tab="history">픽업 기록 보기 <span aria-hidden="true">↗</span></button>
     </div>`;
-  if (activeBanner) {
-    const pickups = (activeBanner.pickup || []).map(charById).filter(Boolean);
-    const reruns = (activeBanner.rerun || []).map(charById).filter(Boolean);
-    const featured = pickups.length ? pickups : reruns;
-    bannerMarkup = `
-      <div class="overview-banner-top">
-        <span class="badge live">진행 중</span>
-        <span>Ver ${esc(activeBanner.ver)} · ${esc(activeBanner.phase)}</span>
-      </div>
-      <div class="overview-banner-character">
-        ${featured.map(character => avatarHTML(character)).join('')}
-        <div class="overview-banner-meta">
-          <span class="overview-kicker">${pickups.length ? '신규 공명자 픽업' : '복각 공명자 픽업'}</span>
-          <h2>${esc(featured.map(character => character.name).join(' · ') || '이벤트 픽업')}</h2>
-          ${pickups.length && reruns.length ? `<p>${esc(reruns.map(character => character.name).join(' · '))} 복각</p>` : ''}
-        </div>
-      </div>
-      <div class="overview-banner-footer">
-        <p class="overview-banner-dates">${esc(fmtDate(activeBanner.start))} — ${esc(fmtDate(activeBanner.end))}</p>
-        <button type="button" class="text-btn" data-go-tab="history">픽업 기록 보기 <span aria-hidden="true">↗</span></button>
-      </div>
-      ${activeBanner.note ? `<p class="overview-banner-note">${esc(activeBanner.note.split(' · ')[0])}</p>` : ''}`;
+  if (activeBanners.length) {
+    bannerMarkup = activeBanners.map(renderPickupSummary).join('') +
+      '<button type="button" class="text-btn" data-go-tab="history">픽업 기록 보기 <span aria-hidden="true">↗</span></button>';
   }
   wrap.innerHTML = `
     <div class="overview-copy">
@@ -2456,13 +2477,14 @@ function bcRecordRow(r) {
 
 let historyFilter = 'current';
 
-function renderBannerCards() {
+function renderBannerCards(now = Date.now()) {
   const wrap = document.getElementById('banner-cards');
   const recordedBanners = new Set(state.records.map(record => findBannerBySeason(record.season)).filter(Boolean));
   const banners = [...BANNERS].reverse().filter(banner =>
-    historyFilter === 'current' ? banner.leaked || bannerIsActive(banner) || bannerIsUpcoming(banner) :
+    historyFilter === 'current' ? banner.leaked || bannerIsActive(banner, now) || bannerIsUpcoming(banner, now) :
     historyFilter === 'records' ? recordedBanners.has(banner) : true);
-  if (historyFilter === 'current') banners.sort((a, b) => Number(bannerIsActive(b)) - Number(bannerIsActive(a)));
+  if (historyFilter === 'current') banners.sort((a, b) => Number(bannerIsActive(b, now)) - Number(bannerIsActive(a, now)) ||
+    bannerEndTime(a) - bannerEndTime(b));
   const filterLabels = { current: '현재 · 예고', records: '내 기록', all: '전체 픽업' };
   const status = document.getElementById('banner-filter-status');
   if (status) status.textContent = `${filterLabels[historyFilter]} · ${banners.length}개 픽업${historyFilter === 'records' ? ' · 기타 시즌 기록은 아래에서 확인하세요.' : ''}`;
@@ -2500,7 +2522,8 @@ function renderBannerCards() {
       </div>`;
     }
 
-    const live = bannerIsActive(b);
+    const live = bannerIsActive(b, now);
+    const upcoming = bannerIsUpcoming(b, now);
     const pickupChars = (b.pickup || []).map(charById).filter(Boolean);
     const rerunChars = (b.rerun || []).map(charById).filter(Boolean);
     const fourStarChars = (b.fourStars || []).map(charById).filter(Boolean);
@@ -2527,11 +2550,11 @@ function renderBannerCards() {
     }
 
     return `
-    <div class="bc-card ${live ? 'bc-live' : ''}" data-banner="${key}">
+    <div class="bc-card ${live ? 'bc-live' : ''}" ${upcoming ? 'data-upcoming-banner' : 'data-banner'}="${key}">
       <div class="bc-head">
         <span class="pill copy">${esc(label)}</span>
-        ${live ? '<span class="badge live">진행 중</span>' : bannerIsUpcoming(b) ? '<span class="badge soon">예정</span>' : ''}
-        <span class="bc-dates">${fmtDate(b.start)} ~ ${fmtDate(b.end)}</span>
+        ${live ? '<span class="badge live">진행 중</span>' : upcoming ? '<span class="badge soon">예정</span>' : ''}
+        <span class="bc-dates">${esc(bannerPeriod(b))}</span>
       </div>
       ${pickupChars.length ? `
       <div class="bc-chars">
@@ -2560,10 +2583,14 @@ function renderBannerCards() {
           <span class="rn">${esc(c.name)}</span>
         </span>`).join('')}
       </div>` : ''}
+      ${b.sourceUrl && featuredWeapons(b).length ? `<p class="bc-note"><b>5성 전무</b> ${esc(featuredWeapons(b).join(' · '))}</p>` : ''}
+      ${b.fourStarWeapons ? `<p class="bc-note"><b>4성 무기</b> ${esc(b.fourStarWeapons.join(' · '))}</p>` : ''}
       ${b.note ? `<p class="bc-note">${esc(b.note)}</p>` : ''}
-      <div class="bc-records">
-        ${recs.length ? recs.map(bcRecordRow).join('') : '<div class="bc-empty">아직 기록이 없어요 — 아래에서 바로 추가!</div>'}
-      </div>
+      ${b.sourceUrl ? `<p class="bc-note">${bannerSourceLink(b.sourceUrl)} ${bannerSourceLink(b.weaponSourceUrl, '공식 무기 공지')}</p>` : ''}
+      ${recs.length || !upcoming ? `<div class="bc-records">
+        ${recs.length ? recs.map(bcRecordRow).join('') : '<div class="bc-empty">기록 없음</div>'}
+      </div>` : ''}
+      ${upcoming ? '' : `
       <div class="bc-add">
         <select class="bc-target" aria-label="${esc(label)} 기록 대상">${targetOpts}</select>
         <select class="bc-copy" aria-label="${esc(label)} 획득 회차"></select>
@@ -2571,7 +2598,7 @@ function renderBannerCards() {
         <label class="bc-lost"><input type="checkbox" class="bc-lost-chk"> 픽뚫</label>
         <button class="bc-save primary-btn" aria-label="${esc(label)} 뽑기 기록 저장">기록</button>
       </div>
-      <div class="bc-luck">${luckFoot}</div>
+      <div class="bc-luck">${luckFoot}</div>`}
     </div>`;
   }).join('') || `<div class="empty-note" style="grid-column:1/-1">${historyFilter === 'records'
     ? '아직 저장한 픽업 기록이 없어요. 현재 픽업이나 전체 목록에서 첫 기록을 남겨 보세요.'
@@ -2724,7 +2751,7 @@ document.addEventListener('click', e => {
 
 function refreshRecordFormOptions() {
   const bannerSel = document.getElementById('rec-banner');
-  const opts = [...BANNERS].filter(b => !b.leaked && !b.announced).reverse().map(b => {
+  const opts = [...BANNERS].filter(b => !b.leaked && !b.announced && !bannerIsUpcoming(b)).reverse().map(b => {
     const names = (b.pickup || []).map(id => charById(id)?.name).filter(Boolean).join('/') || '복각';
     return `<option value="${esc(bannerKey(b))}">${b.ver} ${b.phase} · ${esc(names)}</option>`;
   });
@@ -3518,6 +3545,34 @@ window.addEventListener('appinstalled', () => {
 
 /* ---------------- 초기 렌더 ---------------- */
 
+let bannerTimer;
+let renderedAt = Date.now();
+
+function nextBannerBoundary(now) {
+  let next = Infinity;
+  for (const banner of BANNERS) {
+    if (banner.leaked) continue;
+    const boundaries = [bannerEndTime(banner) + 1];
+    if (!banner.announced) boundaries.push(bannerStartTime(banner));
+    for (const boundary of boundaries) {
+      if (boundary > now && boundary < next) next = boundary;
+    }
+  }
+  return next;
+}
+
+function syncBannerClock() {
+  clearTimeout(bannerTimer);
+  const now = Date.now();
+  if (now < renderedAt || now >= nextBannerBoundary(renderedAt)) {
+    renderPlannerOverview(now);
+    renderBannerCards(now);
+  }
+  renderedAt = now;
+  const delay = nextBannerBoundary(now) - now;
+  if (Number.isFinite(delay)) bannerTimer = setTimeout(syncBannerClock, Math.min(delay, 2147483647));
+}
+
 function renderAll() {
   renderPlannerOverview();
   renderSchedules();
@@ -3535,6 +3590,9 @@ function renderAll() {
 switchTab('planner', { scroll: false });
 if (window.self !== window.top) document.getElementById('game-switcher')?.setAttribute('hidden', '');
 renderAll();
+syncBannerClock();
+window.addEventListener('pageshow', syncBannerClock);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncBannerClock(); });
 document.getElementById('tabs').removeAttribute('inert');
 renderChart();
 compactChart?.addEventListener?.('change', renderChart);

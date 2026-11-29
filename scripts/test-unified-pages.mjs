@@ -180,6 +180,32 @@ try {
     assert.equal(await failurePage.locator('#load-status').isHidden(), true);
   }
   await failurePage.close();
+  const timedContext = await browser.newContext({ locale: 'ko-KR', timezoneId: 'America/New_York', serviceWorkers: 'block' });
+  await timedContext.route('**/*', serve);
+  const timedPage = await timedContext.newPage();
+  await timedPage.clock.install({ time: new Date('2026-11-29T12:00:00+09:00') });
+  await timedPage.goto(base.href);
+  const regular = timedPage.locator('.wuwa .card-pickup').filter({ hasText: '릴리 · 시그리카 · 구원' });
+  const choice = timedPage.locator('.wuwa .card-pickup').filter({ hasText: '선택 튜닝' });
+  const secondPhase = timedPage.locator('.wuwa .card-pickup').filter({ hasText: '양양 · 현령' });
+  const sky = timedPage.locator('.nikke .card-pickup').filter({ hasText: '스카이' });
+  for (const row of [regular, choice, sky]) await row.waitFor({ state: 'visible' });
+  assert.match(await regular.innerText(), /12\.3 10:59까지/);
+  assert.match(await sky.innerText(), /12\.3 04:59:59까지/);
+  // Keep the home open across each Korean closing time. No reload should be needed.
+  await timedPage.clock.fastForward(Date.parse('2026-12-03T05:00:01+09:00') - await timedPage.evaluate(() => Date.now()));
+  await sky.waitFor({ state: 'hidden' });
+  assert.ok(await regular.isVisible());
+  await timedPage.clock.fastForward(Date.parse('2026-12-03T11:00:01+09:00') - await timedPage.evaluate(() => Date.now()));
+  await regular.waitFor({ state: 'hidden' });
+  await secondPhase.waitFor({ state: 'visible' });
+  assert.ok(await choice.isVisible());
+  await timedPage.clock.fastForward(Date.parse('2026-12-21T13:00:01+09:00') - await timedPage.evaluate(() => Date.now()));
+  await choice.waitFor({ state: 'hidden' });
+  await secondPhase.waitFor({ state: 'hidden' });
+  assert.match(await timedPage.locator('.nikke .card-pickup:visible').innerText(), /키리[\s\S]*12\.31 23:59까지/);
+  await timedContext.close();
+  assert.deepEqual(issues, []);
   console.log('Unified Pages passed: game switching, saved rosters, shared theme, mobile layout, old hub bookmarks and single-project assets.');
 } finally {
   await browser.close();

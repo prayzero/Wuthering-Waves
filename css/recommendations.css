@@ -43,7 +43,6 @@
 .auto-party-section { margin-bottom: 24px; }
 .auto-party-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .auto-party-heading h3 { margin: 0; color: var(--ink); font-size: 1.1rem; }
-.auto-party-heading p { margin: 8px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.6; }
 .auto-party-heading button { flex: none; min-height: 42px; }
 .auto-party-toolbar { display: grid; grid-template-columns: minmax(170px, 1.4fr) minmax(110px, 1fr); gap: 12px; margin: 18px 0 12px; max-width: 600px; }
 .auto-party-toolbar label { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: .8rem; }

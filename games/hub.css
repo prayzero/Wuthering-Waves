@@ -54,6 +54,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ui-accent); out
 .card-copy { grid-row: 2; display: grid; align-content: end; gap: 6px; padding: 10px 26px 20px; word-break: keep-all; }
 .card-copy strong { color: #fff8fa; font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 800; letter-spacing: -.07em; line-height: 1.18; }
 .card-copy > span { color: #e1e0ed; font-size: .91rem; line-height: 1.5; }
+.card-copy .card-pickup { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55em; color: #faf8ff; }
+.card-pickup time { color: var(--tint); white-space: nowrap; font-size: .83rem; }
 .card-foot {
   grid-row: 3;
   display: flex; align-items: center; justify-content: space-between; min-height: 62px;

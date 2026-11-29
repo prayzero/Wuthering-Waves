@@ -10,6 +10,26 @@ const notice = document.querySelector('#load-status');
 const retry = document.querySelector('#retry');
 const frames = new Map();
 let activeGame = null;
+let scheduleTimer;
+
+function refreshPickups() {
+  clearTimeout(scheduleTimer);
+  const now = Date.now();
+  let next = Infinity;
+  for (const card of home.querySelectorAll('.card')) {
+    let active = false;
+    for (const pickup of card.querySelectorAll('[data-start][data-until]')) {
+      const start = Number(pickup.dataset.start);
+      const until = Number(pickup.dataset.until);
+      pickup.hidden = now < start || now >= until;
+      if (!pickup.hidden) active = true;
+      if (start > now) next = Math.min(next, start);
+      if (until > now) next = Math.min(next, until);
+    }
+    card.querySelector('[data-schedule-fallback]').hidden = active;
+  }
+  if (Number.isFinite(next)) scheduleTimer = setTimeout(refreshPickups, Math.min(next - now, 2147483647));
+}
 
 function refreshCounts() {
   for (const [id, game] of Object.entries(games)) {
@@ -107,6 +127,7 @@ function renderRoute() {
     if (!frames.has(activeGame)) openFrame(activeGame);
   } else {
     refreshCounts();
+    refreshPickups();
   }
   showStatus();
 }
@@ -121,6 +142,9 @@ retry.addEventListener('click', () => {
 });
 window.addEventListener('hashchange', renderRoute);
 window.addEventListener('pageshow', renderRoute);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !activeGame) refreshPickups();
+});
 window.addEventListener('storage', event => {
   if (!activeGame && (!event.key || Object.values(games).some(game => game.key === event.key))) refreshCounts();
 });

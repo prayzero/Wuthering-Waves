@@ -36,7 +36,7 @@ const context = vm.createContext({
   fetch: async request => { fetched += 1; return fetchImpl(request); },
   caches: {
     async open(name) { return cacheFor(name); },
-    async keys() { return ['other-app-v1', 'wuwa-planner-v32', 'wuwa-toolkit-planner-v1', 'wuwa-toolkit-planner-v2', 'wuwa-toolkit-planner-images-v1']; },
+    async keys() { return ['other-app-v1', 'wuwa-planner-v32', 'wuwa-toolkit-planner-v1', 'wuwa-toolkit-planner-v2', 'wuwa-toolkit-planner-v3', 'wuwa-toolkit-planner-images-v1']; },
     async delete(name) { deleted.push(name); stores.delete(name); return true; },
   },
   self: {
@@ -62,17 +62,17 @@ async function dispatchFetch(request) {
 }
 
 await dispatchLifecycle('install');
-const shell = stores.get('wuwa-toolkit-planner-v2');
+const shell = stores.get('wuwa-toolkit-planner-v3');
 assert(shell?.has('./index.html'), '설치 시 앱 셸을 캐시해야 합니다.');
 assert(shell?.has('./js/app.js'), '설치 시 앱 로직을 캐시해야 합니다.');
 assert(shell?.has('./manifest.webmanifest'), '설치 시 앱 매니페스트를 캐시해야 합니다.');
 for (const asset of ['css/style.css', 'css/recommendations.css', 'js/data.js', 'js/teams.js', 'js/optimizer.js', 'js/app.js', 'js/recommendations.js', 'js/progress.js', 'css/progress.css']) {
-  assert(shell?.has(`./${asset}?v=34`), '새 UI의 버전별 자산도 오프라인 캐시에 포함해야 합니다.');
+  assert(shell?.has(`./${asset}?v=35`), '새 UI의 버전별 자산도 오프라인 캐시에 포함해야 합니다.');
 }
 assert(shell.has('../shared/theme.css'), '공통 테마는 명조에서 오프라인으로 제공해야 합니다.');
 
 await dispatchLifecycle('activate');
-assert.deepEqual(deleted, ['wuwa-toolkit-planner-v1'], '자체 구버전 캐시만 삭제해야 합니다.');
+assert.deepEqual(deleted, ['wuwa-toolkit-planner-v1', 'wuwa-toolkit-planner-v2'], '자체 구버전 캐시만 삭제해야 합니다.');
 
 const opaqueImage = { ok: false, type: 'opaque', clone() { return this; } };
 fetchImpl = async () => opaqueImage;
@@ -86,11 +86,11 @@ const networkCss = { ok: true, type: 'basic', clone() { return this; } };
 fetchImpl = async () => networkCss;
 const cssRequest = { url: scope + 'css/style.css', method: 'GET', destination: 'style', mode: 'cors' };
 assert.equal(await dispatchFetch(cssRequest), networkCss, '같은 출처 네트워크 응답을 반환해야 합니다.');
-assert(writes.some(write => write.cache === 'wuwa-toolkit-planner-v2' && write.request === cssRequest.url),
+assert(writes.some(write => write.cache === 'wuwa-toolkit-planner-v3' && write.request === cssRequest.url),
   '같은 출처 정상 응답을 현재 셸 캐시에 저장해야 합니다.');
 
 const cachedJs = { ok: true, type: 'basic', cached: true };
-stores.get('wuwa-toolkit-planner-v2').set(scope + 'js/app.js', cachedJs);
+stores.get('wuwa-toolkit-planner-v3').set(scope + 'js/app.js', cachedJs);
 fetchImpl = async () => { throw new Error('offline'); };
 const themeUrl = new URL('../shared/theme.css', scope).href;
 const cachedTheme = { ok: true, type: 'basic', cached: true };

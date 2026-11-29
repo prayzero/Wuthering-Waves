@@ -21,7 +21,10 @@ test("exports the complete static archive", async () => {
   assert.match(html, /드레이크 : 그레이트 빌런/);
   assert.match(html, /마리안 : 퀸/);
   assert.match(html, /라푼젤 : 생츄어리/);
-  assert.match(html, /오버로드와 큐브/);
+  assert.match(html, /초상화를 누르면 보유 여부가 바뀝니다/);
+  assert.match(html, /진행 중 특수 모집/);
+  assert.deepEqual(JSON.parse(await readFile(new URL("recruitments.json", output), "utf8")),
+    JSON.parse(await readFile(new URL("public/recruitments.json", root), "utf8")));
   assert.match(html, /id="arena"/);
   assert.match(html, /아레나 덱/);
   assert.match(html, /스페셜 아레나/);

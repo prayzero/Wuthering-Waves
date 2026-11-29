@@ -216,19 +216,23 @@ try {
   const phase38First = data.BANNERS.find(b => b.ver === '3.8' && b.phase === '전반');
   const phase38Second = data.BANNERS.find(b => b.ver === '3.8' && b.phase === '후반');
   const lily = data.CHARACTERS.find(c => c.id === 'lily');
-  check(lily?.announced === true && lily.releaseDate === '2026-11-12' && lily.name === '릴리' &&
+  check(lily && !lily.announced && lily.releaseDate === '2026-11-12' && lily.name === '릴리' &&
     lily.rarity === 5 && lily.element === 'spectro' && lily.weapon === 'pistols', '릴리 공식 공개 정보 오류');
   check(data.SIG_WEAPONS.lily === '럴러바이' &&
     data.CHAR_MATS.lily?.join('|') === 'combustor|exoswarm|기억 속 금빛 (Gold in Memory)' &&
     data.ASC_MATS.lily?.join('|') === 'Reverie Lily|태양을 노리는 손끝', '릴리 공식 가이드 무기·소재 오류');
-  check(phase38First?.announced === true && phase38First.start === '2026-11-12' &&
-    !phase38First.startAt && !phase38First.end && phase38First.pickup?.join(',') === 'lily' &&
-    phase38First.rerun?.join(',') === 'sigrika,qiuyuan', '3.8 전반 공식 예고 구성·미공개 일정 오류');
-  check(phase38Second?.announced === true && !phase38Second.start && !phase38Second.end &&
-    phase38Second.pickup?.length === 0 && phase38Second.rerun?.join(',') === 'xuanling,suisui,hiyuki',
-    '3.8 후반 공식 예고 구성·미공개 일정 오류');
-  check(!data.PARTY_RECOMMENDATIONS.some(team => team.members.includes('lily')),
-    '미출시 릴리의 검증되지 않은 추천 파티가 포함되었습니다.');
+  const selection38 = data.BANNERS.find(b => b.ver === '3.8' && b.phase === '선택형');
+  for (const banner of [phase38First, selection38]) {
+    check(banner && !banner.announced && banner.start === '2026-11-12' && banner.startCondition === '업데이트 후' &&
+      !banner.startAt && banner.confirmedLiveAt === '2026-11-12T12:00:36+09:00', '점검 완료 공지 시각 오류');
+  }
+  check(phase38First?.endAt === '2026-12-03T10:59:59.999+09:00' && phase38First.pickup.join() === 'lily' &&
+    phase38First.rerun.join() === 'sigrika,qiuyuan' && phase38First.fourStars.join() === 'youhu,aalto,yangyang', '3.8 전반 구성 오류');
+  check(selection38?.endAt === '2026-12-21T12:59:59.999+09:00' && selection38.rerun.join() === 'camellya,roccia,phoebe,brant' &&
+    selection38.charPityGroup === selection.charPityGroup && selection38.weaponPityGroup === selection.weaponPityGroup && !selection38.freePulls,
+    '3.8 선택형 천장 이월 또는 무료 뽑기 오류');
+  check(phase38Second?.start === '2026-12-03' && phase38Second.end === '2026-12-21' &&
+    phase38Second.rerun.join() === 'xuanling,suisui,hiyuki', '3.8 후반 공식 복각 오류');
   check(collab?.charPityGroup && collab?.weaponPityGroup, '3.4 콜라보 별도 천장 그룹이 없습니다.');
   check(selection?.charPityGroup && selection?.weaponPityGroup, '3.5 선택형 별도 천장 그룹이 없습니다.');
   check(selection?.freePulls === 10, '3.5 선택형 무료 10뽑 데이터가 없습니다.');
