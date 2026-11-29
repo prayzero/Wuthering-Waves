@@ -1,6 +1,6 @@
 const games = {
-  wuwa: { title: '명조 플래너', url: '../index.html', ready: '#tabs', key: 'wuwa-planner-v1' },
-  nikke: { title: '니케 아카이브', url: '/nikke-overload-archive/', ready: '#roster', key: 'nikke-overload-archive:roster:v1' },
+  wuwa: { title: '명조 플래너', url: './wuwa/', ready: '#tabs', key: 'wuwa-planner-v1' },
+  nikke: { title: '니케 아카이브', url: './nikke/', ready: '#roster', key: 'nikke-overload-archive:roster:v1' },
 };
 
 const home = document.querySelector('#home');
@@ -109,6 +109,6 @@ for (const icon of home.querySelectorAll('img')) {
   if (icon.complete && !icon.naturalWidth) hideUnavailable();
 }
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('../sw.js').catch(() => { /* 저장이 제한된 환경에서도 온라인 게임 선택은 가능합니다. */ });
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 renderRoute();

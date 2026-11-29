@@ -1,0 +1,25 @@
+{
+  "name": "니케 · 게임 도구",
+  "short_name": "니케 도구",
+  "description": "전체 니케의 보유 현황과 캐릭터별 오버로드·하모니 큐브 추천 아카이브",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101719",
+  "theme_color": "#101719",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

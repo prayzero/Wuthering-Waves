@@ -1,30 +1,33 @@
-name: Deploy to GitHub Pages
+name: Deploy game tools to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
-      - claude/gacha-tracker-party-hp0h9b
+    branches: [main, claude/gacha-tracker-party-hp0h9b]
   pull_request:
-    branches:
-      - main
-      - claude/gacha-tracker-party-hp0h9b
+    branches: [main, claude/gacha-tracker-party-hp0h9b]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  validate:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_ASSET_PREFIX: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/nikke
+      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/nikke
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
-      - name: Validate static site
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nikke/package-lock.json
+      - name: Validate WuWa
         run: |
           node scripts/validate-site.mjs
           node scripts/test-character-names.mjs
@@ -34,35 +37,47 @@ jobs:
           node scripts/test-optimizer.mjs
           node scripts/test-progress.mjs
           node scripts/test-sw.mjs
+      - name: Build and validate NIKKE
+        working-directory: nikke
+        run: |
+          npm ci --ignore-scripts
+          npm run security:audit
+          npm run qa
+          npm run test:browser
+      - name: Assemble and test the combined site
+        run: |
+          node scripts/package-pages.mjs
+          node scripts/test-unified-pages.mjs
+      - name: Upload the combined site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .pages
 
   deploy:
-    needs: validate
-    if: >-
-      github.event_name == 'push' ||
-      (github.event_name == 'workflow_dispatch' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/gacha-tracker-party-hp0h9b'))
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/gacha-tracker-party-hp0h9b')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     permissions:
-      contents: read
       pages: write
       id-token: write
+      contents: read
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
+      - name: Publish both games
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: pages
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          enablement: true
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          path: .
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          node-version: 24
+      - name: Check the published NIKKE assets
+        run: node nikke/scripts/check-deployed.mjs "${{ steps.pages.outputs.page_url }}nikke/"

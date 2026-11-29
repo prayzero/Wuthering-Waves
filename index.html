@@ -7,26 +7,31 @@
 <meta name="description" content="명조: 워더링 웨이브 픽업 일정 관리, 파티 편성, 뽑기 기록과 운 퍼센트 분석 도구">
 <link rel="icon" type="image/png" href="icons/app-192.v2.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0c141b">
+<meta name="theme-color" content="#101719">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="명조 도구">
 <link rel="apple-touch-icon" href="icons/app-180.v2.png">
-<link rel="stylesheet" href="css/style.css?v=32">
-<link rel="stylesheet" href="css/recommendations.css?v=32">
-<link rel="stylesheet" href="css/progress.css?v=32">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/recommendations.css?v=33">
+<link rel="stylesheet" href="css/progress.css?v=33">
 </head>
 <body>
 <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
 
+<header id="game-switcher" class="gamebar">
+  <a id="game-hub-link" class="gamebar-home" href="../" target="_top">게임 도구</a>
+  <nav aria-label="게임 선택"><a href="../#wuwa" target="_top" aria-current="page">명조</a><a href="../#nikke" target="_top">니케</a></nav>
+</header>
+
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <img class="logo" src="icons/app-192.v2.png" alt="파수인">
-      <span class="brand-copy">명조 도구 <small>ROVER'S WORKSPACE</small></span>
+      <img class="logo" src="icons/app-192.v2.png" alt="">
+      <span class="brand-copy">명조 플래너</span>
     </div>
-    <div class="nav-caption">나의 워크스페이스</div>
     <nav class="tabs" id="tabs" aria-label="주요 메뉴">
       <button class="tab-btn active" data-tab="planner" aria-label="홈 · 플래너"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Z M9 20v-7h6v7"/></svg><span class="nav-label">홈 · 플래너</span><span class="nav-short" aria-hidden="true">홈</span></button>
       <button class="tab-btn" data-tab="contents" aria-label="컨텐츠"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21h14M7 21V10h10v11M9 10V5h6v5M12 5V2M10 14h4M10 17h4"/></svg><span class="nav-label">컨텐츠</span><span class="nav-short" aria-hidden="true">컨텐츠</span></button>
@@ -35,7 +40,6 @@
       <button class="tab-btn" data-tab="history" aria-label="픽업 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-3-6 3ZM9 7h6M9 11h4"/></svg><span class="nav-label">픽업 기록</span><span class="nav-short" aria-hidden="true">기록</span></button>
       <button class="tab-btn" data-tab="rates" aria-label="확률 정보"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M8 15l4-5 4 2 5-7"/></svg><span class="nav-label">확률 정보</span><span class="nav-short" aria-hidden="true">확률</span></button>
     </nav>
-    <div class="sidebar-note"><span class="status-dot"></span>이 기기에 자동 저장</div>
     <div class="header-actions">
       <button class="icon-btn install-btn" id="install-btn" hidden aria-label="앱 설치" title="홈 화면에 앱으로 설치">⬇ 앱 설치</button>
       <button class="icon-btn" id="export-btn" title="데이터 백업(JSON 다운로드)">내보내기</button>
@@ -46,10 +50,6 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="workspace-bar">
-    <span>WUTHERING WAVES</span>
-    <a id="game-hub-link" href="./games/#wuwa" target="_top">명조 · 니케 통합 도구 <span aria-hidden="true">↗</span></a>
-  </div>
   <!-- ================= 홈 · 플래너 ================= -->
   <section class="tab-panel active" id="tab-planner">
     <div class="planner-overview" id="planner-overview"></div>
@@ -501,11 +501,11 @@
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="chart-tip" id="chart-tip"></div>
 
-<script src="js/data.js?v=32"></script>
-<script src="js/teams.js?v=32"></script>
-<script src="js/app.js?v=32"></script>
-<script src="js/optimizer.js?v=32"></script>
-<script src="js/recommendations.js?v=32"></script>
-<script src="js/progress.js?v=32"></script>
+<script src="js/data.js?v=33"></script>
+<script src="js/teams.js?v=33"></script>
+<script src="js/app.js?v=33"></script>
+<script src="js/optimizer.js?v=33"></script>
+<script src="js/recommendations.js?v=33"></script>
+<script src="js/progress.js?v=33"></script>
 </body>
 </html>

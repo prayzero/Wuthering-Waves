@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /Wuthering-Waves/nikke/
+
+Sitemap: https://prayzero.github.io/Wuthering-Waves/nikke/sitemap.xml

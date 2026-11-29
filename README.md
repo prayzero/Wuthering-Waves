@@ -1,9 +1,14 @@
-# 鳴 WuWa 픽업 플래너
+# 게임 도구 · 명조와 니케
 
-**명조: 워더링 웨이브** 픽업 계획 · 파티 편성 · 뽑기 기록 · 운 분석을 한 곳에서 관리하는 웹 도구입니다.
-순수 HTML/CSS/JS 정적 사이트라 서버 없이 GitHub Pages에서 바로 동작하며, 모든 데이터는 브라우저 로컬 저장소(localStorage)에 저장됩니다.
+[통합 홈](https://prayzero.github.io/Wuthering-Waves/)에서 명조의 픽업·육성·파티와 니케의 오버로드·큐브·아레나를 관리합니다. 보유 기록은 각 게임에서 사용하던 브라우저 저장 키로 읽고 씁니다.
 
-## 기능
+| 화면 | 소스 | 배포 경로 |
+| --- | --- | --- |
+| 통합 홈 | `games/`, `shared/` | `/Wuthering-Waves/` |
+| 명조 플래너 | `index.html`, `js/`, `css/` | `/Wuthering-Waves/wuwa/` |
+| 니케 아카이브 | [nikke/](nikke/) | `/Wuthering-Waves/nikke/` |
+
+## 명조 플래너
 
 - **한눈에 보는 홈** — 현재 픽업, 보유 공명자, 편성 파티와 픽업 계획을 요약합니다.
 - **빠른 탐색** — 데스크톱 사이드 메뉴와 모바일 하단 메뉴, 캐릭터 이름 검색을 제공합니다.
@@ -68,21 +73,19 @@
 
 ## GitHub Pages로 보기
 
-저장소 → **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정하면
-`.github/workflows/deploy-pages.yml` 워크플로가 푸시할 때마다 자동 배포합니다.
-
-배포 후 주소: `https://<계정명>.github.io/Wuthering-Waves/`
-
-> 또는 Source를 **Deploy from a branch**로 두고 배포할 브랜치 + `/ (root)`를 선택해도 됩니다 (정적 사이트라 빌드가 필요 없어요).
+[Pages 워크플로](.github/workflows/deploy-pages.yml)가 이 저장소에서 명조 검사와 니케 빌드를 실행하고, 두 게임의 전환·저장 기록을 검증한 뒤 `.pages/` 하나를 배포합니다. 이전 통합 주소 `/Wuthering-Waves/games/`의 북마크는 새 통합 홈으로 이동합니다.
 
 ## 로컬에서 실행
 
-검증: `node scripts/validate-site.mjs`, `node scripts/test-character-names.mjs`, `node scripts/test-app.mjs`, `node scripts/test-ui.mjs`, `node scripts/test-recommendations.mjs`, `node scripts/test-optimizer.mjs`, `node scripts/test-progress.mjs`, `node scripts/test-sw.mjs`.
+Node.js 24와 Chrome 또는 Chromium을 사용합니다. 다음은 PowerShell에서 운영 경로로 빌드하고, 생성한 파일을 격리 브라우저에서 시험하는 명령입니다.
 
-```bash
-# 아무 정적 서버로 열면 됩니다
-python3 -m http.server 8000
-# → http://localhost:8000
+```powershell
+$env:NEXT_PUBLIC_SITE_URL = 'https://prayzero.github.io/Wuthering-Waves/nikke'
+$env:NEXT_PUBLIC_ASSET_PREFIX = $env:NEXT_PUBLIC_SITE_URL
+npm --prefix nikke ci --ignore-scripts
+npm --prefix nikke run qa
+node scripts/package-pages.mjs
+node scripts/test-unified-pages.mjs
 ```
 
 ## 데이터 백업

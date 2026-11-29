@@ -1290,7 +1290,6 @@ function renderPlannerOverview(now = Date.now()) {
     .sort((a, b) => Date.parse(b.startAt || b.start) - Date.parse(a.startAt || a.start))[0];
   let bannerMarkup = `
     <div class="overview-banner-empty">
-      <span class="overview-kicker">픽업 소식</span>
       <h2>진행 중인 픽업 없음</h2>
       <button type="button" class="text-btn" data-go-tab="history">픽업 기록 보기 <span aria-hidden="true">↗</span></button>
     </div>`;
@@ -3526,6 +3525,6 @@ function renderAll() {
 }
 
 switchTab('planner', { scroll: false });
-if (window.self !== window.top) document.getElementById('game-hub-link')?.setAttribute('hidden', '');
+if (window.self !== window.top) document.getElementById('game-switcher')?.setAttribute('hidden', '');
 renderAll();
 renderChart();

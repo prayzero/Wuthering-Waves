@@ -67,12 +67,19 @@ ids.forEach(id => {
 
 const htmlLocalAssets = new Set();
 const htmlLocalRequests = new Set();
-for (const match of html.matchAll(/\b(?:src|href)=(['"])(.*?)\1/g)) {
-  const value = match[2].split(/[?#]/)[0];
+// The packaging step places the planner under wuwa/ and the hub at its parent.
+function sourceForPlannerPath(relative) {
+  if (relative === '../') return 'games/index.html';
+  if (relative === '../shared/theme.css') return 'shared/theme.css';
+  return relative;
+}
+for (const match of html.matchAll(/<(\w+)\b[^>]*?\b(?:src|href)=(['"])(.*?)\2/g)) {
+  const value = match[3].split(/[?#]/)[0];
   if (!value || /^(?:https?:|data:|#)/.test(value)) continue;
-  check(exists(value), `HTML 로컬 자산 누락: ${value}`);
+  check(exists(sourceForPlannerPath(value)), `HTML 로컬 자산 누락: ${value}`);
+  if (match[1] === 'a') continue;
   htmlLocalAssets.add(value.replace(/^\.\//, ''));
-  htmlLocalRequests.add(match[2].split('#')[0].replace(/^\.\//, ''));
+  htmlLocalRequests.add(match[3].split('#')[0].replace(/^\.\//, ''));
 }
 for (const match of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)) {
   const forMatch = match[1].match(/\bfor=(['"])(.*?)\1/);
@@ -90,15 +97,16 @@ const shellMatch = sw.match(/const APP_SHELL\s*=\s*\[([\s\S]*?)\];/);
 check(shellMatch, '서비스 워커 APP_SHELL을 찾을 수 없습니다.');
 const shellAssets = new Set();
 const shellRequests = new Set();
-for (const match of shellMatch?.[1].matchAll(/['"]\.\/([^'"]*)['"]/g) || []) {
-  const relative = match[1].split(/[?#]/)[0] || 'index.html';
-  check(exists(relative), `APP_SHELL 파일 누락: ${relative}`);
+for (const match of shellMatch?.[1].matchAll(/['"](\.\.?\/[^'"]*)['"]/g) || []) {
+  const request = match[1].replace(/^\.\//, '') || 'index.html';
+  const relative = request.split(/[?#]/)[0];
+  check(exists(sourceForPlannerPath(relative)), `APP_SHELL 파일 누락: ${relative}`);
   shellAssets.add(relative);
-  shellRequests.add(match[1] || 'index.html');
+  shellRequests.add(request);
 }
 htmlLocalAssets.forEach(asset => check(shellAssets.has(asset), `HTML 핵심 자산이 APP_SHELL에 없습니다: ${asset}`));
 htmlLocalRequests.forEach(asset => check(shellRequests.has(asset), `버전 포함 자산이 오프라인 캐시에 없습니다: ${asset}`));
-check(sw.includes("const CACHE_PREFIX = 'wuwa-planner-'"), '서비스 워커 캐시 접두사가 없습니다.');
+check(sw.includes("const CACHE_PREFIX = 'wuwa-toolkit-planner-'"), '서비스 워커 캐시 접두사가 없습니다.');
 check(sw.includes("k.startsWith(CACHE_PREFIX)"), '서비스 워커가 자체 캐시만 정리하지 않습니다.');
 check(sw.includes("e.request.destination !== 'image'"), '외부 이미지 런타임 캐시가 없습니다.');
 check(sw.includes("e.request.mode === 'navigate'"), 'HTML 폴백이 탐색 요청으로 제한되지 않았습니다.');
