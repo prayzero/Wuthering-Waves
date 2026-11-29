@@ -414,6 +414,9 @@ export default function RosterArchive() {
           <span className="wordmark-muted">OVERLOAD ARCHIVE</span>
         </a>
         <div className="topbar-status">
+          {(!hydrated || window.self === window.top) && (
+            <a className="game-hub-link" href="https://prayzero.github.io/Wuthering-Waves/games/#nikke" target="_top">명조 · 니케 통합 도구</a>
+          )}
           <span className="status-dot" aria-hidden="true" />
           <span>{roster.length} BUILDS ONLINE</span>
           <strong>{archiveUpdatedAt}</strong>

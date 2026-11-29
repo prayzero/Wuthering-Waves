@@ -154,6 +154,22 @@ a {
   font-weight: 600;
 }
 
+.game-hub-link {
+  align-items: center;
+  color: var(--lime);
+  display: inline-flex;
+  font: 600 12px var(--font-sans);
+  letter-spacing: normal;
+  min-height: 44px;
+  padding: 0 6px;
+}
+
+.game-hub-link:hover,
+.game-hub-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .status-dot {
   background: var(--lime);
   border-radius: 50%;
