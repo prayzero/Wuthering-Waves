@@ -769,6 +769,7 @@ button { transition: background .18s, border-color .18s, color .18s, transform .
 .header-actions .icon-btn { min-height: 36px; }
 main { max-width: 1240px; padding: 30px 32px 60px; }
 .workspace-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 28px; color: var(--muted); font-size: .6rem; letter-spacing: .13em; }
+#game-hub-link { padding: 10px 0; color: var(--accent); font-size: .8rem; letter-spacing: normal; }
 .workspace-divider { color: var(--baseline); margin: 0 10px; }
 .workspace-status { display: flex; align-items: center; gap: 8px; font-size: .71rem; letter-spacing: 0; }
 .section { margin-bottom: 34px; scroll-margin-top: 100px; }

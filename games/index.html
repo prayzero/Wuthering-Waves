@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13191c">
+  <meta name="description" content="명조의 픽업·파티 플래너와 승리의 여신: 니케의 오버로드·아레나 도구">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>게임 도구 · 명조와 니케</title>
+  <link rel="stylesheet" href="./hub.css">
+  <script defer src="./hub.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <a id="home-link" class="home-link" href="#home">게임 도구</a>
+    <nav aria-label="게임 선택">
+      <a href="#wuwa" data-game="wuwa">명조</a>
+      <a href="#nikke" data-game="nikke">니케</a>
+    </nav>
+    <a id="standalone" class="standalone" hidden>단독 보기 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="home" class="home">
+    <h1 tabindex="-1">내 게임</h1>
+    <div class="cards">
+      <a class="card wuwa" href="#wuwa">
+        <img src="../icons/app-192.v2.png" alt="" width="78" height="78">
+        <span class="card-copy"><strong>명조</strong><span>픽업 계획 · 육성 · 파티 편성</span></span>
+        <span class="card-foot"><span id="wuwa-count">명조 플래너</span><span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card nikke" href="#nikke">
+        <img src="/nikke-overload-archive/icon.png" alt="" width="78" height="78">
+        <span class="card-copy"><strong>승리의 여신: 니케</strong><span>오버로드 · 큐브 · 아레나 덱</span></span>
+        <span class="card-foot"><span id="nikke-count">니케 아카이브</span><span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+    <noscript><p><a href="../index.html">명조 플래너 열기</a> · <a href="/nikke-overload-archive/">니케 아카이브 열기</a></p></noscript>
+  </main>
+  <main id="workspace" aria-label="선택한 게임 도구" hidden>
+    <div id="load-status" class="notice" role="status" hidden><span id="load-message"></span> <button id="retry" type="button" hidden>다시 불러오기</button></div>
+  </main>
+</body>
+</html>

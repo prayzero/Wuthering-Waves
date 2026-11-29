@@ -3,30 +3,35 @@
    배포 시 CACHE_VERSION을 올리면 이전 캐시가 정리됩니다. */
 
 const CACHE_PREFIX = 'wuwa-planner-';
-const CACHE_VERSION = 'wuwa-planner-v31';
+const CACHE_VERSION = 'wuwa-planner-v32';
 const IMAGE_CACHE = 'wuwa-planner-images-v1';
 const ACTIVE_CACHES = new Set([CACHE_VERSION, IMAGE_CACHE]);
+const appPath = new URL(self.registration.scope).pathname;
 const APP_SHELL = [
   './',
   './index.html',
+  './games/',
+  './games/index.html',
+  './games/hub.css',
+  './games/hub.js',
   './css/style.css',
-  './css/style.css?v=31',
+  './css/style.css?v=32',
   './css/recommendations.css',
-  './css/recommendations.css?v=31',
+  './css/recommendations.css?v=32',
   './js/data.js',
-  './js/data.js?v=31',
+  './js/data.js?v=32',
   './js/app.js',
-  './js/app.js?v=31',
+  './js/app.js?v=32',
   './js/optimizer.js',
-  './js/optimizer.js?v=31',
+  './js/optimizer.js?v=32',
   './js/teams.js',
-  './js/teams.js?v=31',
+  './js/teams.js?v=32',
   './js/recommendations.js',
-  './js/recommendations.js?v=31',
+  './js/recommendations.js?v=32',
   './css/progress.css',
-  './css/progress.css?v=31',
+  './css/progress.css?v=32',
   './js/progress.js',
-  './js/progress.js?v=31',
+  './js/progress.js?v=32',
   './manifest.webmanifest',
   './icons/app-192.v2.png',
   './icons/app-512.v2.png',
@@ -69,6 +74,9 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  // 같은 도메인의 다른 게임은 이 서비스 워커의 캐시 대상에서 제외합니다.
+  if (!url.pathname.startsWith(appPath)) return;
+  const relativePath = url.pathname.slice(appPath.length);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
     try {
@@ -81,7 +89,10 @@ self.addEventListener('fetch', e => {
       const hit = await cache.match(e.request);
       if (hit) return hit;
       if (e.request.mode === 'navigate') {
-        const fallback = await cache.match('./index.html');
+        if (relativePath === 'games') return Response.redirect(new URL('./games/' + url.search, self.registration.scope));
+        const isHub = relativePath === 'games/' || relativePath === 'games/index.html';
+        if (!isHub && relativePath !== '' && relativePath !== 'index.html') return Response.error();
+        const fallback = await cache.match(isHub ? './games/index.html' : './index.html');
         if (fallback) return fallback;
       }
       return Response.error();

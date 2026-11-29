@@ -2577,7 +2577,7 @@ function renderBannerCards() {
     : '현재 진행 중이거나 예고된 픽업이 없어요. 전체 목록에서 지난 픽업을 확인할 수 있어요.'}</div>`;
 
   // 카드별 획득 회차 선택지 초기화
-  wrap.querySelectorAll('.bc-card:not(.bc-leak)').forEach(card => refreshBcCopy(card));
+  wrap.querySelectorAll('.bc-card[data-banner]').forEach(card => refreshBcCopy(card));
 }
 
 document.getElementById('history-filter')?.addEventListener('click', event => {
@@ -3526,5 +3526,6 @@ function renderAll() {
 }
 
 switchTab('planner', { scroll: false });
+if (window.self !== window.top) document.getElementById('game-hub-link')?.setAttribute('hidden', '');
 renderAll();
 renderChart();
