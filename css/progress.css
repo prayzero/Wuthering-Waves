@@ -22,7 +22,7 @@
 .progress-check { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 9px 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
 .progress-check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .progress-check span { font-size: .76rem; line-height: 1.5; overflow-wrap: anywhere; }
-.progress-check:has(input:checked) { border-color: rgba(168,226,208,.38); color: var(--accent); }
+.progress-check:has(input:checked) { border-color: rgba(174,185,255,.38); color: var(--accent); }
 .progress-check:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .progress-empty { grid-column: 1 / -1; padding: 24px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: .84rem; }
 .progress-empty p { margin: 0 0 12px; }

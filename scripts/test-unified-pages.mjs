@@ -11,7 +11,7 @@ const live = process.argv.includes('--live');
 const keys = { wuwa: 'wuwa-planner-v1', nikke: 'nikke-overload-archive:roster:v1' };
 const types = {
   '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json',
-  '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
 };
 
@@ -98,6 +98,7 @@ try {
   async function activeFrame(game) {
     await page.waitForURL(url => url.pathname === base.pathname && url.hash === '#' + game);
     const iframe = page.locator('iframe:visible');
+    await page.locator('iframe[data-status="ready"]:visible').waitFor();
     // WuWa's tab bar is static HTML. The ownership buttons appear after app.js
     // has attached the tab handlers and rendered the saved characters.
     const ready = game === 'wuwa' ? '#roster-grid [data-toggle-own]' : '#roster';
@@ -111,6 +112,9 @@ try {
   const goto = relative => page.goto(new URL(relative, base).href, { waitUntil: 'domcontentloaded' });
   await goto('./');
   const commonColors = await checkLayout(page);
+  for (const cover of await page.locator('.card-cover img').all()) {
+    await cover.evaluate(img => img.decode());
+  }
   assert.equal(await page.locator('.gamebar:visible').count(), 1);
   const select = game => page.locator('.gamebar a[href$="#' + game + '"]:visible').first().click();
   await select('wuwa');
@@ -159,6 +163,23 @@ try {
   assert.equal(wuwa.characterProgress.jiyan.level90, true);
   assert.deepEqual(nikke.ownedIds.sort(), ['2536', '2538']);
   assert.deepEqual(issues, []);
+  await page.close();
+
+  // An HTTP 200 shell with a missing game bundle must offer a working retry.
+  const failurePage = await context.newPage();
+  for (const game of ['wuwa', 'nikke']) {
+    const gameRoute = new URL(game + '/', base).href;
+    await failurePage.route(gameRoute, route => route.fulfill({
+      contentType: 'text/html', body: game === 'wuwa' ? '<nav id="tabs" inert></nav>' : '<div id="roster"></div>',
+    }));
+    await failurePage.goto(new URL('#' + game, base).href);
+    await failurePage.locator('#retry:visible').waitFor({ timeout: 20000 });
+    await failurePage.unroute(gameRoute);
+    await failurePage.locator('#retry').click();
+    await failurePage.locator('iframe[data-status="ready"]:visible').waitFor();
+    assert.equal(await failurePage.locator('#load-status').isHidden(), true);
+  }
+  await failurePage.close();
   console.log('Unified Pages passed: game switching, saved rosters, shared theme, mobile layout, old hub bookmarks and single-project assets.');
 } finally {
   await browser.close();

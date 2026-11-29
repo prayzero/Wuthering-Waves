@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101719">
+  <meta name="theme-color" content="#101322">
   <meta name="description" content="명조의 픽업·파티 플래너와 승리의 여신: 니케의 오버로드·아레나 도구">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'">
   <title>게임 도구 · 명조와 니케</title>
+  <link rel="icon" href="./shared/mark.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./shared/theme.css">
   <link rel="stylesheet" href="./hub.css">
@@ -25,14 +26,15 @@
     <h1 tabindex="-1">내 게임</h1>
     <div class="cards">
       <a class="card wuwa" href="#wuwa">
-        <img src="./wuwa/icons/app-192.v2.png" alt="" width="78" height="78">
+        <span class="card-cover" aria-hidden="true"><img src="./wuwa/icons/source.png" alt="" width="256" height="256"></span>
         <span class="card-copy"><strong>명조</strong><span>픽업 계획 · 육성 · 파티 편성</span></span>
-        <span class="card-foot"><span id="wuwa-count">명조 플래너</span><span aria-hidden="true">→</span></span>
+        <span class="card-foot"><span id="wuwa-count">명조 플래너</span><span class="card-arrow" aria-hidden="true">↗</span></span>
       </a>
       <a class="card nikke" href="#nikke">
-        <img src="./nikke/icon.png" alt="" width="78" height="78">
+        <!-- Rapi artwork © SHIFT UP / Proxima Beta. Source: https://nikke-en.com/pc/ossweb-img/role/d_role1.png -->
+        <span class="card-cover" aria-hidden="true"><img src="./shared/rapi.webp" alt=""></span>
         <span class="card-copy"><strong>승리의 여신: 니케</strong><span>오버로드 · 큐브 · 아레나 덱</span></span>
-        <span class="card-foot"><span id="nikke-count">니케 아카이브</span><span aria-hidden="true">→</span></span>
+        <span class="card-foot"><span id="nikke-count">니케 아카이브</span><span class="card-arrow" aria-hidden="true">↗</span></span>
       </a>
     </div>
     <noscript><p><a href="./wuwa/">명조 플래너 열기</a> · <a href="./nikke/">니케 아카이브 열기</a></p></noscript>

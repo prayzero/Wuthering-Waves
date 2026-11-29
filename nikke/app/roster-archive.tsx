@@ -64,6 +64,26 @@ const overloads = overloadJson as OverloadBuild[];
 const cubeByName = new Map(cubeRecommendations.map((recommendation) => [recommendation.name, recommendation]));
 const overloadByName = new Map(overloads.map((build) => [build.name, build]));
 const STORAGE_KEY = "nikke-overload-archive:roster:v1";
+const rosterIds = new Set(roster.map(nikke => nikke.id));
+
+function readOwnedIds(): Set<string> {
+  const raw = window.localStorage.getItem(STORAGE_KEY);
+  if (raw === null) return new Set();
+  const saved = JSON.parse(raw);
+  if (!saved || (saved.version !== undefined && saved.version !== 1) || !Array.isArray(saved.ownedIds)) {
+    throw new Error("읽을 수 없는 보유 목록");
+  }
+  return new Set(saved.ownedIds.filter((id: unknown) => typeof id === "string" && rosterIds.has(id)));
+}
+
+function applyOwnedChanges(ids: Set<string>, changes: Map<string, boolean>) {
+  for (const [id, owned] of changes) {
+    if (owned) ids.add(id);
+    else ids.delete(id);
+  }
+  return ids;
+}
+
 const archiveUpdatedAt = [...cubeRecommendations, ...overloads]
   .map(({ verifiedAt }) => verifiedAt)
   .sort()
@@ -192,7 +212,7 @@ function NikkeArtwork({
   owned: boolean;
   variant: "card" | "detail";
 }) {
-  const sources = [nikke.artwork, nikke.image].filter(
+  const sources = [nikke.image, nikke.artwork].filter(
     (source, index, allSources) => source && allSources.indexOf(source) === index,
   );
   const [sourceIndex, setSourceIndex] = useState(0);
@@ -244,39 +264,33 @@ export default function RosterArchive() {
   const [weapon, setWeapon] = useState("all");
   const [selected, setSelected] = useState<Nikke | null>(null);
   const [toast, setToast] = useState("");
+  const [rosterStorageMessage, setRosterStorageMessage] = useState("");
+  const pendingOwnedChanges = useRef(new Map<string, boolean>());
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
+    function loadRoster() {
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as { ownedIds?: string[] };
-          const validIds = new Set(roster.map((nikke) => nikke.id));
-          setOwnedIds(new Set((parsed.ownedIds ?? []).filter((id) => validIds.has(id))));
-        }
+        setOwnedIds(applyOwnedChanges(readOwnedIds(), pendingOwnedChanges.current));
+        if (!pendingOwnedChanges.current.size) setRosterStorageMessage("");
       } catch {
-        // A malformed local save should never block the roster.
+        setRosterStorageMessage("저장된 보유 목록을 읽지 못했습니다. 기존 기록을 보존하며 이번 화면에서만 편집합니다.");
       } finally {
         setHydrated(true);
       }
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ version: 1, ownedIds: [...ownedIds], updatedAt: new Date().toISOString() }),
-      );
-    } catch {
-      // Storage can be disabled or full; the in-memory roster must remain usable.
     }
-  }, [ownedIds, hydrated]);
+    const frame = window.requestAnimationFrame(loadRoster);
+    function sync(event: StorageEvent) {
+      if (event.key === STORAGE_KEY || event.key === null) loadRoster();
+    }
+    window.addEventListener("storage", sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -356,15 +370,26 @@ export default function RosterArchive() {
   const selectedCube = selected ? getCubeRecommendation(selected) : null;
   const selectedGear = selectedBuild ? createGearLayout(selectedBuild.primary) : [];
 
+  function saveRoster(inMemory: Set<string>, message: string, reset = false) {
+    try {
+      const next = reset ? new Set<string>() : applyOwnedChanges(readOwnedIds(), pendingOwnedChanges.current);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, ownedIds: [...next], updatedAt: new Date().toISOString() }));
+      pendingOwnedChanges.current.clear();
+      setOwnedIds(next);
+      setRosterStorageMessage("");
+      setToast(message);
+    } catch {
+      setOwnedIds(inMemory);
+      setRosterStorageMessage("보유 목록을 저장하지 못했습니다. 변경은 이번 화면에서만 유지됩니다.");
+      setToast("이번 화면에 적용했습니다.");
+    }
+  }
+
   function toggleOwned(nikke: Nikke) {
-    setOwnedIds((current) => {
-      const next = new Set(current);
-      const willOwn = !next.has(nikke.id);
-      if (willOwn) next.add(nikke.id);
-      else next.delete(nikke.id);
-      setToast(`${nikke.nameKo}${willOwn ? " 보유 등록 완료" : " 보유 목록에서 제외"}`);
-      return next;
-    });
+    const willOwn = !ownedIds.has(nikke.id);
+    pendingOwnedChanges.current.set(nikke.id, willOwn);
+    const edited = applyOwnedChanges(new Set(ownedIds), pendingOwnedChanges.current);
+    saveRoster(edited, nikke.nameKo + (willOwn ? " 보유 등록 완료" : " 보유 목록에서 제외"));
   }
 
   function resetFilters() {
@@ -377,8 +402,8 @@ export default function RosterArchive() {
 
   function resetRoster() {
     if (window.confirm("이 기기에 저장된 보유 니케 목록을 모두 초기화할까요?")) {
-      setOwnedIds(new Set());
-      setToast("보유 목록을 초기화했습니다");
+      for (const id of ownedIds) pendingOwnedChanges.current.set(id, false);
+      saveRoster(new Set(), "보유 목록을 초기화했습니다", true);
     }
   }
 
@@ -417,8 +442,14 @@ export default function RosterArchive() {
         <section className="workspace-intro" aria-labelledby="hero-title">
           <div>
             <h1 id="hero-title">니케</h1>
-            <p>{hydrated ? `보유 ${ownedCount} / ${roster.length}명 (${progress}%)` : `전체 ${roster.length}명`} · 추천 자료 {archiveUpdatedAt}</p>
+            <p>추천 자료 <time dateTime={archiveUpdatedAt}>{archiveUpdatedAt}</time></p>
           </div>
+          <div className="collection-summary">
+            <div><span>보유 현황</span><strong>{hydrated ? `${ownedCount} / ${roster.length}명` : `전체 ${roster.length}명`}</strong></div>
+            <progress aria-label="보유 비율" max={100} value={hydrated ? progress : undefined} />
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="workspace-art" src="../shared/rapi.webp" alt="" width={430} height={488} loading="lazy" decoding="async" />
           <nav className="workspace-shortcuts" aria-label="니케 도구">
             <a href="#roster">보유 니케</a>
             <a href="#arena">아레나 덱</a>
@@ -426,6 +457,7 @@ export default function RosterArchive() {
           </nav>
         </section>
 
+        {rosterStorageMessage && <p role="status" className="roster-storage-message">{rosterStorageMessage}</p>}
         <ArenaPlanner
           roster={roster}
           ownedIds={ownedIds}
@@ -438,7 +470,7 @@ export default function RosterArchive() {
           }}
         />
 
-        <section className="roster-section" id="roster" aria-labelledby="roster-title">
+        <section className="roster-section" id="roster" data-ready={hydrated ? "true" : undefined} aria-labelledby="roster-title">
           <div className="section-heading">
             <div>
               <h2 id="roster-title">니케 목록</h2>
@@ -463,13 +495,13 @@ export default function RosterArchive() {
               {query && <button type="button" onClick={() => setQuery("")} aria-label="검색어 지우기">×</button>}
             </label>
 
-            <div className="scope-tabs" aria-label="보유 상태 필터">
+            <div className="scope-tabs" role="group" aria-label="보유 상태 필터">
               {([
                 ["all", "전체"],
                 ["owned", `보유 ${ownedCount}`],
                 ["unowned", `미보유 ${roster.length - ownedCount}`],
               ] as const).map(([value, label]) => (
-                <button key={value} type="button" className={scope === value ? "active" : ""} onClick={() => setScope(value)}>
+                <button key={value} type="button" className={scope === value ? "active" : ""} aria-pressed={scope === value} onClick={() => setScope(value)}>
                   {label}
                 </button>
               ))}
@@ -519,6 +551,7 @@ export default function RosterArchive() {
                       type="button"
                       className="portrait-toggle"
                       aria-pressed={isOwned}
+                      disabled={!hydrated}
                       aria-label={`${nikke.nameKo} ${isOwned ? "보유 해제" : "보유 등록"}`}
                       onClick={() => toggleOwned(nikke)}
                     >
@@ -627,7 +660,7 @@ export default function RosterArchive() {
             tabIndex={-1}
           >
             <div className="drawer-header">
-              <p><span>LOADOUT FILE</span> / {selected.id}</p>
+              <p><span>니케 세팅</span></p>
               <button ref={closeButtonRef} type="button" onClick={() => setSelected(null)} aria-label="상세 닫기">×</button>
             </div>
             <div className="drawer-identity">
@@ -641,6 +674,7 @@ export default function RosterArchive() {
                 <div className="identity-tags">
                   <b>BURST {selected.burst}</b><b>{selected.weapon}</b><b>{classLabels[selected.class]}</b><b>{selectedBuild.mode}</b>
                 </div>
+                <a className="artwork-source" href={selected.artwork} target="_blank" rel="noreferrer">전신 일러스트 보기 ↗</a>
               </div>
             </div>
 
@@ -652,7 +686,6 @@ export default function RosterArchive() {
               >
                 <div className="cube-recommendation__header">
                   <div>
-                    <p>RECOMMENDED HARMONY CUBE</p>
                     <h3 id={`drawer-cube-title-${selected.id}`}>추천 큐브</h3>
                   </div>
                   <div className="cube-recommendation__meta" aria-label="큐브 추천 데이터 정보">
@@ -748,7 +781,7 @@ export default function RosterArchive() {
               <p><strong>자료 확인 {selectedBuild.verifiedAt}</strong>{selectedBuild.primary.length > 0 ? "목표 줄 수를 4부위에 배치한 예시이며 부위 순서는 무관합니다. " : "목표 미지정은 최적 세팅이 확정되었다는 뜻이 아닙니다. "}큐브·파티·보스·PvP 임계값에 따라 최종 세팅은 달라질 수 있습니다. 날짜는 공략 게시일이 아닌 이 아카이브의 확인일입니다.</p>
             </div>
 
-            <button type="button" className={`drawer-owned ${ownedIds.has(selected.id) ? "active" : ""}`} onClick={() => toggleOwned(selected)}>
+            <button type="button" className={`drawer-owned ${ownedIds.has(selected.id) ? "active" : ""}`} aria-pressed={ownedIds.has(selected.id)} disabled={!hydrated} onClick={() => toggleOwned(selected)}>
               {ownedIds.has(selected.id) ? "✓ 보유 목록에 등록됨" : "+ 보유 목록에 추가"}
             </button>
           </aside>

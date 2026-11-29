@@ -44,6 +44,9 @@ async function session(t, { owned = [], favoriteSave, blockSave = false, clipboa
     if (pathname === new URL("../shared/theme.css", site).pathname) {
       return route.fulfill({ contentType: "text/css", body: await readFile(new URL("../../shared/theme.css", import.meta.url)) });
     }
+    if (pathname === new URL("../shared/rapi.webp", site).pathname) {
+      return route.fulfill({ contentType: "image/webp", body: await readFile(new URL("../../shared/rapi.webp", import.meta.url)) });
+    }
     if (!pathname.startsWith(site.pathname)) return route.fulfill({ status: 404, body: "Unknown local asset" });
     const relative = pathname.slice(site.pathname.length) || "index.html";
     const file = new URL(relative, output);
@@ -64,8 +67,8 @@ async function session(t, { owned = [], favoriteSave, blockSave = false, clipboa
     if (clipboardFails) Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw new Error("Clipboard denied for test"); } } });
   }, { ownedKey, favoriteKey, owned, favoriteSave, blockSave, clipboardFails });
   await page.goto(site.href, { waitUntil: "domcontentloaded" });
-  await page.locator(".arena-readiness small").filter({ hasText: "보유" }).waitFor();
-  await page.waitForFunction(() => !document.querySelector("#arena .arena-empty__code")?.textContent?.includes("SYNC"));
+  await page.locator('#roster[data-ready="true"]').waitFor({ state: "attached" });
+  await page.locator(".arena-readiness small").filter({ hasText: /보유 \d+명/ }).waitFor();
   return page;
 }
 
@@ -75,8 +78,20 @@ test("shared game navigation fits on mobile and hides inside the game hub", asyn
   assert.equal(await nav.getByRole("link", { name: "니케" }).getAttribute("aria-current"), "page");
   assert.equal(await nav.getByRole("link", { name: "명조" }).getAttribute("href"), "../#wuwa");
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement)
-    .getPropertyValue("--ui-accent").trim()), "#95dfca");
+    .getPropertyValue("--ui-accent").trim()), "#aeb9ff");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement)
+    .getPropertyValue("--nikke-accent").trim()), "#ffb596");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  const banner = page.locator(".workspace-art");
+  assert.equal(await banner.isVisible(), false);
+  assert.equal(await page.locator(".workspace-shortcuts a").evaluateAll(links => links.every(link => {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    return range.getClientRects().length === 1;
+  })), true);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.waitForFunction(() => document.querySelector(".workspace-art")?.naturalWidth === 430);
+  assert.equal(await banner.isVisible(), true);
   await page.route("**/__test_game_hub__", route => route.fulfill({ contentType: "text/html", body: '<iframe src="' + site.href + '"></iframe>' }));
   await page.goto(new URL("/__test_game_hub__", site).href);
   const frame = page.frameLocator("iframe");
@@ -90,6 +105,22 @@ test("empty ownership prompts registration without invented teams", async (t) =>
   assert.equal(await page.locator(".arena-teams .arena-team").count(), 0);
   assert.match(await page.locator("#arena").innerText(), /먼저 보유 니케를 등록/);
   assert.equal(await page.locator(".arena-review").count(), 0);
+});
+
+test("opening the roster preserves an unreadable save and blocked writes are reported", async (t) => {
+  const page = await session(t);
+  await page.evaluate(key => localStorage.setItem(key, "{broken"), ownedKey);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".arena-readiness small").filter({ hasText: /보유 0명/ }).waitFor();
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), ownedKey), "{broken");
+  await page.locator(".portrait-toggle").first().click();
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), ownedKey), "{broken");
+  assert.match(await page.locator(".roster-storage-message").innerText(), /이번 화면/);
+  const blocked = await session(t, { blockSave: true });
+  const card = blocked.locator(".portrait-toggle").first();
+  await card.click();
+  assert.equal(await card.getAttribute("aria-pressed"), "true");
+  assert.match(await blocked.locator(".roster-storage-message").innerText(), /저장.*이번 화면/);
 });
 
 test("owned anniversary units show sourced pending reviews, update on removal and preserve detail focus", async (t) => {

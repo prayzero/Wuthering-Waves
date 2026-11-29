@@ -219,8 +219,8 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
         </div>
       </div>
       <div className="arena-briefing">
-        <p><strong>P1 → P5</strong><span>게임의 편성 화면 순서입니다. 니케를 누르면 OL·큐브 세팅을 확인할 수 있습니다.</span></p>
-        <p>상대 편성과 육성 상태를 입력하지 않은 추천입니다. 공격·방어 배치는 상대에 맞춰 조정해 주세요.</p>
+        <p><strong>P1 → P5</strong><span>편성 순서입니다. 니케를 누르면 세팅을 볼 수 있습니다.</span></p>
+        <p>상대 편성과 육성에 맞춰 배치를 조정해 주세요.</p>
       </div>
       <fieldset className="arena-mode">
         <legend>추천 방식</legend>
@@ -236,11 +236,11 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
         </div>
       </fieldset>
       {!ready ? (
-        <div className="arena-empty" role="status"><span className="arena-empty__code" aria-hidden="true">SYNC</span><h3>보유 정보와 애장품 설정을 불러오고 있습니다.</h3></div>
+        <div className="arena-empty" role="status"><h3>보유 정보와 애장품 설정을 불러오고 있습니다.</h3></div>
       ) : plan.ownedCount === 0 ? (
         <div className="arena-empty">
-          <span className="arena-empty__code" aria-hidden="true">01 / REGISTER</span><h3>먼저 보유 니케를 등록해 주세요.</h3>
-          <p>아래 목록에서 캐릭터를 눌러 보유 상태로 바꾸면, 이곳에 가능한 조합이 표시됩니다.</p>
+          <h3>먼저 보유 니케를 등록해 주세요.</h3>
+          <p>보유 니케를 선택하면 편성 가능한 조합이 표시됩니다.</p>
           <a className="arena-button arena-button--primary" href="#roster">보유 니케 등록하기 <span aria-hidden="true">↓</span></a>
         </div>
       ) : (
@@ -303,7 +303,7 @@ export default function ArenaPlanner({ roster, ownedIds, hydrated, onViewNikke }
             </div>
           ) : (
             <div className="arena-empty arena-empty--compact">
-              <span className="arena-empty__code" aria-hidden="true">CHECK CONDITIONS</span><h3>아직 조건이 맞는 공략 조합이 없습니다.</h3>
+                <h3>아직 조건이 맞는 공략 조합이 없습니다.</h3>
               <p>애장품 완료 여부와 아래 후보의 부족 조건을 확인해 주세요. 보유 목록을 바꾸면 추천도 함께 갱신됩니다.</p>
               <a className="arena-link" href="#roster">보유 목록 확인 <span aria-hidden="true">↓</span></a>
             </div>

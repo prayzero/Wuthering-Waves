@@ -1290,7 +1290,8 @@ function renderPlannerOverview(now = Date.now()) {
     .sort((a, b) => Date.parse(b.startAt || b.start) - Date.parse(a.startAt || a.start))[0];
   let bannerMarkup = `
     <div class="overview-banner-empty">
-      <h2>진행 중인 픽업 없음</h2>
+      <h2>픽업 일정</h2>
+      <p>현재 확인된 픽업 일정이 없습니다.</p>
       <button type="button" class="text-btn" data-go-tab="history">픽업 기록 보기 <span aria-hidden="true">↗</span></button>
     </div>`;
   if (activeBanner) {
@@ -1318,6 +1319,7 @@ function renderPlannerOverview(now = Date.now()) {
   }
   wrap.innerHTML = `
     <div class="overview-copy">
+      <img class="planner-portrait" src="icons/app-512.v2.png" alt="" width="512" height="512">
       <h1>내 플래너</h1>
       <div class="overview-actions">
         <button type="button" class="primary-btn" data-open-recommendations>추천 파티 <span aria-hidden="true">→</span></button>
@@ -3300,9 +3302,13 @@ function cdfOf(pmf) {
   return cdf;
 }
 
+const compactChart = window.matchMedia?.('(max-width: 520px)');
 function renderChart() {
   const svg = document.getElementById('pity-chart');
-  const W = 720, H = 300, L = 46, R = 14, T = 14, B = 34;
+  const W = compactChart?.matches ? 320 : 720;
+  const H = compactChart?.matches ? 204 : 300;
+  const L = 46, R = 20, T = 18, B = 34;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const pw = W - L - R, ph = H - T - B;
   const charCdf = cdfOf(CHAR_PMF);   // 1..160
   const wpCdf = cdfOf(WEAPON_PMF);   // 1..80
@@ -3324,19 +3330,19 @@ function renderChart() {
 
   svg.innerHTML = `
     ${gridY.map(p => `
-      <line x1="${L}" y1="${y(p)}" x2="${W - R}" y2="${y(p)}" stroke="#2c2c2a" stroke-width="1"/>
-      <text x="${L - 8}" y="${y(p) + 4}" fill="#898781" font-size="11" text-anchor="end">${p * 100}%</text>`).join('')}
+      <line x1="${L}" y1="${y(p)}" x2="${W - R}" y2="${y(p)}" stroke="var(--grid)" stroke-width="1"/>
+      <text x="${L - 8}" y="${y(p) + 4}" fill="var(--muted)" font-size="12" text-anchor="end">${p * 100}%</text>`).join('')}
     ${gridX.map(n => `
-      <line x1="${x(n)}" y1="${T}" x2="${x(n)}" y2="${T + ph}" stroke="#2c2c2a" stroke-width="1" stroke-dasharray="${n === 80 || n === 160 ? '4 3' : 'none'}"/>
-      <text x="${x(n)}" y="${H - B + 16}" fill="#898781" font-size="11" text-anchor="middle">${n}뽑</text>`).join('')}
-    <line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="#383835" stroke-width="1"/>
-    <path d="${path(wpCdf, GACHA.WEAPON_MAX)}" fill="none" stroke="#c98500" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(charCdf, GACHA.CHAR_MAX)}" fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round"/>
-    <text x="${x(76)}" y="${y(wpCdf[70]) - 8}" fill="#c98500" font-size="11" text-anchor="end">전무</text>
-    <text x="${x(120)}" y="${y(charCdf[120]) - 8}" fill="#3987e5" font-size="11" text-anchor="middle">픽업 캐릭터</text>
-    <circle id="hover-dot-c" r="4" fill="#3987e5" stroke="#1a1a19" stroke-width="2" style="display:none"/>
-    <circle id="hover-dot-w" r="4" fill="#c98500" stroke="#1a1a19" stroke-width="2" style="display:none"/>
-    <line id="hover-line" y1="${T}" y2="${T + ph}" stroke="#52514e" stroke-width="1" style="display:none"/>
+      <line x1="${x(n)}" y1="${T}" x2="${x(n)}" y2="${T + ph}" stroke="var(--grid)" stroke-width="1" stroke-dasharray="${n === 80 || n === 160 ? '4 3' : 'none'}"/>
+      <text x="${x(n)}" y="${H - B + 16}" fill="var(--muted)" font-size="12" text-anchor="${n === maxX ? 'end' : 'middle'}">${n}뽑</text>`).join('')}
+    <line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="var(--baseline)" stroke-width="1"/>
+    <path d="${path(wpCdf, GACHA.WEAPON_MAX)}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${path(charCdf, GACHA.CHAR_MAX)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${x(76)}" y="${y(wpCdf[70]) - 8}" fill="var(--gold)" font-size="12" text-anchor="end">전무</text>
+    <text x="${x(120)}" y="${y(charCdf[120]) - 8}" fill="var(--blue)" font-size="12" text-anchor="middle">픽업 캐릭터</text>
+    <circle id="hover-dot-c" r="4" fill="var(--blue)" stroke="var(--page)" stroke-width="2" style="display:none"/>
+    <circle id="hover-dot-w" r="4" fill="var(--gold)" stroke="var(--page)" stroke-width="2" style="display:none"/>
+    <line id="hover-line" y1="${T}" y2="${T + ph}" stroke="var(--accent)" stroke-width="1" style="display:none"/>
   `;
 
   // 포인터(마우스·터치)와 키보드 툴팁
@@ -3391,14 +3397,14 @@ function renderChart() {
     dotW.style.display = 'none';
     hline.style.display = 'none';
   }
-  svg.addEventListener('pointermove', e => showTipFromPointer(e));
-  svg.addEventListener('pointerdown', e => showTipFromPointer(e, true));
-  svg.addEventListener('pointerleave', () => {
+  svg.onpointermove = e => showTipFromPointer(e);
+  svg.onpointerdown = e => showTipFromPointer(e, true);
+  svg.onpointerleave = () => {
     if (document.activeElement !== svg) hideTip();
-  });
-  svg.addEventListener('focus', () => showTipAt(activeN, undefined, undefined, true));
-  svg.addEventListener('blur', hideTip);
-  svg.addEventListener('keydown', e => {
+  };
+  svg.onfocus = () => showTipAt(activeN, undefined, undefined, true);
+  svg.onblur = hideTip;
+  svg.onkeydown = e => {
     const changes = {
       ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1,
       PageDown: -10, PageUp: 10,
@@ -3409,7 +3415,9 @@ function renderChart() {
     else return;
     e.preventDefault();
     showTipAt(activeN, undefined, undefined, true);
-  });
+  };
+  if (document.activeElement === svg) showTipAt(activeN, undefined, undefined, true);
+  else hideTip();
 
   document.getElementById('exp-char').textContent = Math.round(expectedPulls(CHAR_PMF));
   document.getElementById('exp-weapon').textContent = Math.round(expectedPulls(WEAPON_PMF));
@@ -3529,3 +3537,4 @@ if (window.self !== window.top) document.getElementById('game-switcher')?.setAtt
 renderAll();
 document.getElementById('tabs').removeAttribute('inert');
 renderChart();
+compactChart?.addEventListener?.('change', renderChart);

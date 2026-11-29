@@ -11,6 +11,7 @@ test("exports the complete static archive", async () => {
   assert.match(html, /<html[^>]+lang="ko"/i);
   assert.match(html, /<title>니케 · 게임 도구<\/title>/i);
   assert.match(html, /니케 목록/);
+  assert.doesNotMatch(html, /id="roster"[^>]*data-ready="true"/);
   const roster = JSON.parse(await readFile(new URL("app/roster.json", root), "utf8"));
   assert.ok(html.replace(/<!--[\s\S]*?-->/g, "").includes(`전체 ${roster.length}명`));
   assert.match(html, /세팅 보기/);
@@ -56,6 +57,7 @@ test("includes hardened metadata and Pages assets", async () => {
   assert.match(cspMeta[1], /script-src 'self' 'sha256-/);
   assert.match(cspMeta[1], /img-src[^;]+https:\/\/nikke-db-legacy\.pages\.dev/);
   assert.match(cspMeta[1], /img-src[^;]+https:\/\/sg-tools-cdn\.blablalink\.com/);
+  assert.match(cspMeta[1], /img-src[^;]+https:\/\/files\.nikkehub\.com/);
   assert.doesNotMatch(cspMeta[1], /unsafe-inline/);
   assert.match(html, /name="referrer" content="no-referrer"/i);
   assert.ok(canonical);
@@ -100,7 +102,7 @@ test("maps verified artwork or a portrait fallback for every playable Nikke", as
       ["static.wikia.nocookie.net", "sg-tools-cdn.blablalink.com"].includes(new URL(nikke.artwork).hostname),
     ),
   );
-  assert.ok(roster.every(({ image }) => /^https:\/\//.test(image)));
+  assert.ok(roster.every(({ image }) => ["files.nikkehub.com", "sg-tools-cdn.blablalink.com"].includes(new URL(image).hostname)));
   assert.deepEqual(
     roster
       .filter(({ id }) => ["c870", "c871", "c872"].includes(id))

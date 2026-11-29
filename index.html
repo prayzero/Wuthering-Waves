@@ -7,16 +7,16 @@
 <meta name="description" content="명조: 워더링 웨이브 픽업 일정 관리, 파티 편성, 뽑기 기록과 운 퍼센트 분석 도구">
 <link rel="icon" type="image/png" href="icons/app-192.v2.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#101719">
+<meta name="theme-color" content="#101322">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="명조 도구">
 <link rel="apple-touch-icon" href="icons/app-180.v2.png">
 <link rel="stylesheet" href="../shared/theme.css">
-<link rel="stylesheet" href="css/style.css?v=33">
-<link rel="stylesheet" href="css/recommendations.css?v=33">
-<link rel="stylesheet" href="css/progress.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
+<link rel="stylesheet" href="css/recommendations.css?v=34">
+<link rel="stylesheet" href="css/progress.css?v=34">
 </head>
 <body>
 <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -264,8 +264,8 @@
         <h3>누적 획득 확률 곡선 (추산)</h3>
         <p class="chart-desc">N뽑 안에 픽업을 확보할 누적 확률. 66뽑부터 5성 확률이 상승하는 소프트 천장은 공식 미공개라 커뮤니티 추정 모델을 사용했어요. 곡선에 마우스를 올리거나 터치하고, 키보드 방향키를 누르면 정확한 수치가 보입니다.</p>
         <div class="chart-legend">
-          <span><span class="k" style="background:#3987e5"></span>픽업 캐릭터 (50% + 픽뚫 보정, 최대 160뽑)</span>
-          <span><span class="k" style="background:#c98500"></span>픽업 전무 (확정, 최대 80뽑)</span>
+          <span><span class="k" style="background:var(--blue)"></span>픽업 캐릭터 (50% + 픽뚫 보정, 최대 160뽑)</span>
+          <span><span class="k" style="background:var(--gold)"></span>픽업 전무 (확정, 최대 80뽑)</span>
         </div>
         <svg id="pity-chart" viewBox="0 0 720 300" role="img" tabindex="0" aria-label="뽑기 수에 따른 픽업 획득 누적 확률 곡선" aria-describedby="chart-status"></svg>
         <p class="sr-only" id="chart-status" aria-live="polite">방향키로 뽑기 수별 확률을 확인할 수 있습니다.</p>
@@ -501,11 +501,11 @@
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="chart-tip" id="chart-tip"></div>
 
-<script src="js/data.js?v=33"></script>
-<script src="js/teams.js?v=33"></script>
-<script src="js/app.js?v=33"></script>
-<script src="js/optimizer.js?v=33"></script>
-<script src="js/recommendations.js?v=33"></script>
-<script src="js/progress.js?v=33"></script>
+<script src="js/data.js?v=34"></script>
+<script src="js/teams.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
+<script src="js/optimizer.js?v=34"></script>
+<script src="js/recommendations.js?v=34"></script>
+<script src="js/progress.js?v=34"></script>
 </body>
 </html>

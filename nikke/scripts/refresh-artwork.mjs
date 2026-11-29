@@ -12,7 +12,7 @@ function sourceFilename(imageUrl) {
 }
 
 const requestedFiles = [
-  ...new Set(roster.map((nikke) => sourceFilename(nikke.image)).filter(Boolean)),
+  ...new Set(roster.map((nikke) => sourceFilename(nikke.artwork || "") ?? sourceFilename(nikke.image)).filter(Boolean)),
 ];
 const artworkByFile = new Map();
 
@@ -52,7 +52,7 @@ for (let index = 0; index < requestedFiles.length; index += 50) {
 let matched = 0;
 const missing = [];
 const enriched = roster.map((nikke) => {
-  const filename = sourceFilename(nikke.image);
+  const filename = sourceFilename(nikke.artwork || "") ?? sourceFilename(nikke.image);
   const artwork = filename ? artworkByFile.get(filename) : null;
   if (!artwork) {
     missing.push(nikke.name);

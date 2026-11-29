@@ -1,6 +1,6 @@
 const games = {
-  wuwa: { title: '명조 플래너', url: './wuwa/', ready: '#tabs', key: 'wuwa-planner-v1' },
-  nikke: { title: '니케 아카이브', url: './nikke/', ready: '#roster', key: 'nikke-overload-archive:roster:v1' },
+  wuwa: { title: '명조 플래너', url: './wuwa/', shell: '#tabs', ready: '#tabs:not([inert])', key: 'wuwa-planner-v1' },
+  nikke: { title: '니케 아카이브', url: './nikke/', shell: '#roster', ready: '#roster[data-ready="true"]', key: 'nikke-overload-archive:roster:v1' },
 };
 
 const home = document.querySelector('#home');
@@ -48,16 +48,35 @@ function openFrame(id) {
   const frame = document.createElement('iframe');
   frame.title = game.title;
   frame.dataset.status = 'loading';
+  const readinessTimeout = 12000;
+  let observer;
+  let timeout;
+  const stopWaiting = () => {
+    observer?.disconnect();
+    clearTimeout(timeout);
+  };
   const finished = ok => {
+    if (ok) stopWaiting();
     frame.dataset.status = ok ? 'ready' : 'failed';
     if (activeGame === id) showStatus();
   };
   frame.addEventListener('load', () => {
-    // A failed navigation may load an HTTP error page instead of firing an error event.
-    try { finished(Boolean(frame.contentDocument?.querySelector(game.ready))); }
-    catch { finished(false); }
+    stopWaiting();
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.querySelector(game.shell)) return finished(false);
+      if (doc.querySelector(game.ready)) return finished(true);
+      // The exported HTML can arrive before the tools become interactive.
+      observer = new MutationObserver(() => {
+        if (doc.querySelector(game.ready)) finished(true);
+      });
+      observer.observe(doc.body, { attributes: true, attributeFilter: ['inert', 'data-ready'], childList: true, subtree: true });
+      timeout = setTimeout(() => finished(false), readinessTimeout);
+    } catch { finished(false); }
   });
   frame.addEventListener('error', () => finished(false));
+  frame.addEventListener('discard', stopWaiting, { once: true });
+  timeout = setTimeout(() => finished(false), readinessTimeout);
   frame.src = game.url;
   frames.set(id, frame);
   workspace.append(frame);
@@ -94,7 +113,9 @@ function renderRoute() {
 
 retry.addEventListener('click', () => {
   if (!activeGame) return;
-  frames.get(activeGame)?.remove();
+  const previous = frames.get(activeGame);
+  previous?.dispatchEvent(new Event('discard'));
+  previous?.remove();
   openFrame(activeGame);
   showStatus();
 });
