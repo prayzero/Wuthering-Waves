@@ -220,7 +220,7 @@ try {
     lily.rarity === 5 && lily.element === 'spectro' && lily.weapon === 'pistols', '릴리 공식 공개 정보 오류');
   check(data.SIG_WEAPONS.lily === '럴러바이' &&
     data.CHAR_MATS.lily?.join('|') === 'combustor|exoswarm|기억 속 금빛 (Gold in Memory)' &&
-    data.ASC_MATS.lily?.join('|') === 'Reverie Lily|태양을 노리는 손끝', '릴리 공식 가이드 무기·소재 오류');
+    data.ASC_MATS.lily?.join('|') === '꿈결 백합|태양을 노리는 손끝', '릴리 공식 가이드 무기·소재 오류');
   const selection38 = data.BANNERS.find(b => b.ver === '3.8' && b.phase === '선택형');
   for (const banner of [phase38First, selection38]) {
     check(banner && !banner.announced && banner.start === '2026-11-12' && banner.startCondition === '업데이트 후' &&
@@ -232,7 +232,8 @@ try {
     selection38.charPityGroup === selection.charPityGroup && selection38.weaponPityGroup === selection.weaponPityGroup && !selection38.freePulls,
     '3.8 선택형 천장 이월 또는 무료 뽑기 오류');
   check(phase38Second?.start === '2026-12-03' && phase38Second.end === '2026-12-21' &&
-    phase38Second.rerun.join() === 'xuanling,suisui,hiyuki', '3.8 후반 공식 복각 오류');
+    phase38Second.rerun.join() === 'xuanling,suisui,hiyuki' &&
+    phase38Second.fourStars?.join() === 'danjin,baizhi,yuanwu', '3.8 후반 공식 복각·4성 구성 오류');
   check(collab?.charPityGroup && collab?.weaponPityGroup, '3.4 콜라보 별도 천장 그룹이 없습니다.');
   check(selection?.charPityGroup && selection?.weaponPityGroup, '3.5 선택형 별도 천장 그룹이 없습니다.');
   check(selection?.freePulls === 10, '3.5 선택형 무료 10뽑 데이터가 없습니다.');
@@ -253,10 +254,10 @@ try {
   check(phase37Second?.pickup?.join(',') === 'suoming' && phase37Second?.rerun?.join(',') === 'lucilla,lynae' &&
     phase37Second?.fourStars?.join(',') === 'lumi,danjin,chixia', '3.7 후반 공식 픽업 구성 오류');
   check(data.SIG_WEAPONS.hsin === '옥궐에 피는 꽃' && data.SIG_WEAPONS.suoming === '적막한 어둠', '3.7 전용 무기 공식명 오류');
-  check(data.CHAR_MATS.hsin?.join('|') === 'string|autopuppet|Remnant of the Wheel' &&
-    data.CHAR_MATS.suoming?.join('|') === 'polarizer|howler|Remnant of the Wheel', '3.7 공식 육성 가이드 스킬 소재 오류');
-  check(data.ASC_MATS.hsin?.[0] === 'Bloom of Hearkening' && data.ASC_MATS.hsin?.[1] === "Solidarity's Loneflame" &&
-    data.ASC_MATS.suoming?.[0] === 'Miasmic Branch' && data.ASC_MATS.suoming?.[1] === "Forged Empyrean's Sigh",
+  check(data.CHAR_MATS.hsin?.join('|') === 'string|autopuppet|천연륜 잔해 (Remnant of the Wheel)' &&
+    data.CHAR_MATS.suoming?.join('|') === 'polarizer|howler|천연륜 잔해 (Remnant of the Wheel)', '3.7 공식 육성 가이드 스킬 소재 오류');
+  check(data.ASC_MATS.hsin?.[0] === '염원을 기울인 꽃' && data.ASC_MATS.hsin?.[1] === '화염에 새겨진 정의' &&
+    data.ASC_MATS.suoming?.[0] === '악장의 흔적이 남은 그루터기' && data.ASC_MATS.suoming?.[1] === '가짜 선인의 한숨',
     '3.7 공식 육성 가이드 돌파 소재 오류');
   check(data.SIG_WEAPONS.qingxiao === '옥빛 구름', '청초 전용 무기 공식명이 최신값이 아닙니다.');
   check(data.SIG_WEAPONS.jingran === '수많은 인도', '경연 전용 무기 공식명이 최신값이 아닙니다.');
@@ -309,10 +310,10 @@ try {
   }
   check(data.CONTENT_DEFAULTS.find(c => c.id === 'tower')?.start === '2026-11-09' &&
     data.CONTENT_DEFAULTS.find(c => c.id === 'tower')?.dataEnd === '2026-12-07', '공식 이벤트 노트 역경의 탑 일정 오류');
-  check(data.CONTENT_DEFAULTS.find(c => c.id === 'sea')?.start === '2026-10-26' &&
-    data.CONTENT_DEFAULTS.find(c => c.id === 'sea')?.dataEnd === '2026-11-23', '공식 이벤트 노트 해역 일정 오류');
-  check(data.CONTENT_DEFAULTS.find(c => c.id === 'matrix')?.start === '2026-10-07' &&
-    data.CONTENT_DEFAULTS.find(c => c.id === 'matrix')?.dataEnd === '2026-11-12', '공식 이벤트 노트 매트릭스 일정 오류');
+  check(data.CONTENT_DEFAULTS.find(c => c.id === 'sea')?.start === '2026-11-23' &&
+    data.CONTENT_DEFAULTS.find(c => c.id === 'sea')?.dataEnd === '2026-12-21', '공식 이벤트 노트 해역 일정 오류');
+  check(data.CONTENT_DEFAULTS.find(c => c.id === 'matrix')?.start === '2026-11-19' &&
+    data.CONTENT_DEFAULTS.find(c => c.id === 'matrix')?.dataEnd === '2026-12-22', '공식 이벤트 노트 매트릭스 일정 오류');
   check(data.CONTENT_DEFAULTS.every(c => c.dataStatus === 'corroborated'),
     '비공식 교차 확인 전투 자료의 상태 표시가 올바르지 않습니다.');
   const towerContent = data.CONTENT_DEFAULTS.find(c => c.id === 'tower');
@@ -321,13 +322,14 @@ try {
   check(towerContent.buff.includes('전도·에코 어빌리티 피해 제외') && towerContent.buff.includes('에코 어빌리티 최종 피해 +50%') &&
     !towerContent.buff.includes('전도·회절 피해 제외'), '42시즌 탑의 교차 확인 버프가 올바르지 않습니다.');
   const seaContent = data.CONTENT_DEFAULTS.find(c => c.id === 'sea');
-  check(seaContent.buff.includes('영감이 샘솟은 정교한 기술') && seaContent.buff.includes('+65%(20초)') &&
-    seaContent.buff.includes('+60%(20초)') && !seaContent.buff.includes('껍데기만 남은 이상') &&
-    seaContent.stages.some(s => s.mobs.includes('상강의 사냥꾼')), '23시즌 해역의 증표/몹이 올바르지 않습니다.');
+  check(seaContent.buff.includes('저편을 비추는 맑은 거울') && seaContent.buff.includes('영감이 샘솟은 정교한 기술') &&
+    seaContent.buff.includes('긴 밤을 밝히는 횃불') && seaContent.buff.includes('9 전도 / 10 응결 / 11 기류') &&
+    seaContent.stages.some(s => s.mobs.includes('바위거미 S4형')), '24시즌 해역의 증표/몹이 올바르지 않습니다.');
   const matrixContent = data.CONTENT_DEFAULTS.find(c => c.id === 'matrix');
-  check(matrixContent.buff.includes('+11%(최대 5스택, 2초') && matrixContent.buff.includes('+55%(30초)'),
-    '매트릭스 실드 중첩/합일 대응 지속시간이 교차 확인값과 다릅니다.');
-  check(matrixContent.stages[1]?.mobs === '지옥불 기사 → 봉정계유 → 크라운리스 → 하늘의 기관 인형 · 겁살 → 매트릭스 미믹',
+  check(matrixContent.buff.includes('서리 효과 최종 피해 +80%') && matrixContent.buff.includes('에코 어빌리티 최종 피해 +65%') &&
+    matrixContent.rules.includes('루실라'),
+    'S2 단계4 매트릭스 버프/추가 출전 정보가 교차 확인값과 다릅니다.');
+  check(matrixContent.stages[1]?.mobs === '폭주의 고릴라 → 데니아 → 크라운리스 → 시길룸 → 매트릭스 미믹',
     '매트릭스 특이점 보스 순서가 올바르지 않습니다.');
   check(data.LUNITE_PRICE_CHECKED === '2026-08-06', '결제 가격 확인일이 최신값이 아닙니다.');
 

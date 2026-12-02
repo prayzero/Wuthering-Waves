@@ -1,6 +1,6 @@
 {
   "region": "KR",
-  "checkedAt": "2026-11-29",
+  "checkedAt": "2026-12-02",
   "banners": [
     {
       "nameKo": "홍련 : 신살",
@@ -25,16 +25,30 @@
       "startsAt": null,
       "startsAfterMaintenanceOn": "2026-12-03",
       "endsAt": "2026-12-24T04:59:59+09:00",
-      "endPrecision": "minute",
-      "source": "https://game.naver.com/lounge/nikke/board/detail/8518597"
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8527225"
+    },
+    {
+      "nameKo": "디젤 : 윈터 스위츠",
+      "role": "복각 · 한정",
+      "startsAt": null,
+      "startsAfterMaintenanceOn": "2026-12-03",
+      "endsAt": "2026-12-24T04:59:59+09:00",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8527225"
+    },
+    {
+      "nameKo": "브리드 : 사일런트 트랙",
+      "role": "복각 · 한정",
+      "startsAt": null,
+      "startsAfterMaintenanceOn": "2026-12-03",
+      "endsAt": "2026-12-24T04:59:59+09:00",
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8527225"
     },
     {
       "nameKo": "키리 : 블라인드 루돌프",
       "role": "신규 · 한정",
       "startsAt": "2026-12-10T05:00:00+09:00",
       "endsAt": "2026-12-31T23:59:59+09:00",
-      "endPrecision": "minute",
-      "source": "https://game.naver.com/lounge/nikke/board/detail/8518799"
+      "source": "https://game.naver.com/lounge/nikke/board/detail/8527225"
     }
   ]
 }

@@ -1,12 +1,12 @@
 # 게임 도구 · 명조와 니케
 
-[통합 홈](https://prayzero.github.io/Wuthering-Waves/)에서 명조의 픽업·육성·파티와 니케의 오버로드·큐브·아레나를 관리합니다. 보유 기록은 각 게임에서 사용하던 브라우저 저장 키로 읽고 씁니다.
+[통합 홈](https://prayzero.github.io/subgame/)에서 명조의 픽업·육성·파티와 니케의 오버로드·큐브·아레나를 관리합니다. 보유 기록은 각 게임에서 사용하던 브라우저 저장 키로 읽고 씁니다.
 
 | 화면 | 소스 | 배포 경로 |
 | --- | --- | --- |
-| 통합 홈 | `games/`, `shared/` | `/Wuthering-Waves/` |
-| 명조 플래너 | `index.html`, `js/`, `css/` | `/Wuthering-Waves/wuwa/` |
-| 니케 아카이브 | [nikke/](nikke/) | `/Wuthering-Waves/nikke/` |
+| 통합 홈 | `games/`, `shared/` | `/subgame/` |
+| 명조 플래너 | `index.html`, `js/`, `css/` | `/subgame/wuwa/` |
+| 니케 아카이브 | [nikke/](nikke/) | `/subgame/nikke/` |
 
 ## 명조 플래너
 
@@ -73,14 +73,14 @@
 
 ## GitHub Pages로 보기
 
-[Pages 워크플로](.github/workflows/deploy-pages.yml)가 이 저장소에서 명조 검사와 니케 빌드를 실행하고, 두 게임의 전환·저장 기록을 검증한 뒤 `.pages/` 하나를 배포합니다. 이전 통합 주소 `/Wuthering-Waves/games/`의 북마크는 새 통합 홈으로 이동합니다.
+[Pages 워크플로](.github/workflows/deploy-pages.yml)가 이 저장소에서 명조 검사와 니케 빌드를 실행하고, 두 게임의 전환·저장 기록을 검증한 뒤 `.pages/` 하나를 배포합니다. 이전 통합 주소 `/subgame/games/`의 북마크는 새 통합 홈으로 이동합니다.
 
 ## 로컬에서 실행
 
 Node.js 24와 Chrome 또는 Chromium을 사용합니다. 다음은 PowerShell에서 운영 경로로 빌드하고, 생성한 파일을 격리 브라우저에서 시험하는 명령입니다.
 
 ```powershell
-$env:NEXT_PUBLIC_SITE_URL = 'https://prayzero.github.io/Wuthering-Waves/nikke'
+$env:NEXT_PUBLIC_SITE_URL = 'https://prayzero.github.io/subgame/nikke'
 $env:NEXT_PUBLIC_ASSET_PREFIX = $env:NEXT_PUBLIC_SITE_URL
 npm --prefix nikke ci --ignore-scripts
 npm --prefix nikke run qa
@@ -92,6 +92,15 @@ node scripts/test-unified-pages.mjs
 
 헤더의 **내보내기 / 가져오기** 버튼으로 기록을 JSON 파일로 백업·복원할 수 있습니다.
 (데이터는 브라우저별로 저장되므로 기기를 옮길 때 활용하세요.)
+
+## 2026-12-02 통합 주소 전환 및 최신화
+
+- 저장소 및 GitHub Pages 배포 주소를 `/subgame/`으로 전환하고, 명조(`/subgame/wuwa/`)와 니케(`/subgame/nikke/`)를 통합 홈(`/subgame/`)으로 완전히 통합했습니다. 기존 `prayzero.github.io` 브라우저 저장 키는 그대로 유지됩니다.
+- **명조 3.8 후반 튜닝 확정**: 공식 인게임 공지(`50638`·`50641`)에서 4성 공명자(단근·설지·연무)와 4성 무기(야귀의 신념·판타지 변주·천공의 역행)를 반영했습니다.
+- **명조 3.7·3.8 육성 소재 한국어 정식 명칭 반영**: 주간 보스 재료 「천연륜 잔해」 및 여우의 별자리·쇄명·릴리 돌파 특산물·보스 소재의 한국어 정식 명칭을 반영했습니다.
+- **명조 엔드 콘텐츠 최신화 (schema 11)**: 공식 3.8 이벤트 노트(`50648`), Encore 한국어 DB, 일본 커뮤니티 위키를 교차 확인해 해역 **24시즌(11/23~12/21)**과 종말 매트릭스 **S2 단계4(11/19~12/22)**를 반영했습니다. 미수정 콘텐츠 기본값만 자동 갱신되며 사용자 수정 자료와 보유·육성 기록은 보존됩니다.
+- **니케 12월 모집 일정 최신화**: 12월 3일 업데이트 공지(`8527225`) 기준 브래디 : 산타 슈톨렌, 키리 : 블라인드 루돌프, 겨울 한정 복각(디젤 : 윈터 스위츠·브리드 : 사일런트 트랙) 일정을 반영했습니다.
+- [공식 3.8 후반·소재 근거](docs/data-sources-2026-12-02.md), [해역 24시즌·매트릭스 S2-4 근거](docs/content-sources-2026-12-02.md)
 
 ## 2026-11-09 정보 점검
 

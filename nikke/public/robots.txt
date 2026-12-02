@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /Wuthering-Waves/nikke/
+Allow: /subgame/nikke/
 
-Sitemap: https://prayzero.github.io/Wuthering-Waves/nikke/sitemap.xml
+Sitemap: https://prayzero.github.io/subgame/nikke/sitemap.xml

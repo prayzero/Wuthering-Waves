@@ -228,14 +228,14 @@ const fixture = (overrides = {}) => ({ ...plain(app.defaults()), schemaVersion: 
 
 assert.deepEqual(Array.from(app.fields, field => field.key), fieldKeys, '공개된 육성 항목은 네 종류');
 assert(app.fields.every(field => typeof field.label === 'string' && field.label.trim()), '모든 항목에 표시 이름 제공');
-assert.equal(app.getState().schemaVersion, 10);
+assert.equal(app.getState().schemaVersion, 11);
 assert.deepEqual(plain(app.getState().characterProgress), {});
 
 const oldBackup = fixture({ schemaVersion: 7 });
 delete oldBackup.characterProgress;
 const oldBackupCopy = plain(oldBackup);
 const migrated = app.normalize(oldBackup, true);
-assert.equal(migrated.schemaVersion, 10);
+assert.equal(migrated.schemaVersion, 11);
 assert.deepEqual(plain(migrated.characterProgress), {}, '구형 백업은 미체크 상태로 시작');
 assert.deepEqual(oldBackup, oldBackupCopy, '마이그레이션은 입력 백업을 수정하지 않음');
 assert.deepEqual(withoutProgress(migrated), withoutProgress(app.normalize(fixture(), true)), '기존 일정·기록·파티·콘텐츠를 보존');
@@ -243,7 +243,7 @@ const v8Checks = { hsin: { level90: true, skills: false, echo: true, weapon: fal
   verina: { level90: false, skills: true, echo: false, weapon: true } };
 const v8Backup = fixture({ schemaVersion: 8, characterProgress: v8Checks });
 const v8Migrated = app.normalize(v8Backup, true);
-assert.equal(v8Migrated.schemaVersion, 10);
+assert.equal(v8Migrated.schemaVersion, 11);
 for (const [id, progress] of Object.entries(v8Checks)) {
   assert.deepEqual(plain(v8Migrated.characterProgress[id]), { ...progress, ...emptyBuild() },
     'v8 백업의 네 체크는 유지하고 신규 항목은 미입력으로 복원');

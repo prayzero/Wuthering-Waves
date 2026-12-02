@@ -1,5 +1,5 @@
 // This URL previously hosted the WuWa worker. Its successor owns only the shared home.
-const cacheName = 'game-tools-home-v3';
+const cacheName = 'game-tools-home-v4';
 const root = self.registration.scope;
 const shell = ['./', './index.html', './hub.css', './hub.js', './shared/theme.css', './manifest.webmanifest',
   './games/', './wuwa/icons/source.png', './shared/rapi.webp', './shared/mark.svg',

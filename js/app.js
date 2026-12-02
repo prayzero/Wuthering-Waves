@@ -3,14 +3,14 @@
    ================================================================ */
 
 const STORE_KEY = 'wuwa-planner-v1';
-const STATE_SCHEMA_VERSION = 10;
+const STATE_SCHEMA_VERSION = 11;
 const CHARACTER_PROGRESS_FIELDS = [
   { key: 'level90', label: 'Lv.90 완료' },
   { key: 'skills', label: '스킬 레벨 완료' },
   { key: 'echo', label: '에코 완료' },
   { key: 'weapon', label: '무기 레벨 완료' },
 ];
-const CONTENT_DEFAULTS_REFRESH_VERSION = 10;
+const CONTENT_DEFAULTS_REFRESH_VERSION = 11;
 const LEGACY_CONTENT_DEFAULTS_V3 = [
   {
     id: 'tower',
@@ -387,6 +387,157 @@ const LEGACY_CONTENT_DEFAULTS_V9 = [
         "name": "보스 속성 저항",
         "mobs": "지옥불 기사: 용융 / 봉정계유: 응결 / 크라운리스: 인멸 / 하늘의 기관 인형 · 겁살: 기류"
       }
+    ]
+  }
+];
+const LEGACY_CONTENT_DEFAULTS_V10 = [
+  {
+    "id": "tower",
+    "icon": "🗼",
+    "name": "역경의 탑 (심경 구역)",
+    "period": 28,
+    "start": "2026-11-09",
+    "dataStart": "2026-11-09",
+    "dataEnd": "2026-12-07",
+    "verifiedAt": "2026-11-09",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "dataStatus": "corroborated",
+    "sources": [
+      {
+        "label": "KURO 3.7 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "kind": "official",
+        "scope": "일정만 확인 · 버프/몹 근거 아님"
+      },
+      {
+        "label": "Encore · 탑 42시즌",
+        "url": "https://api.encore.moe/ko/toa/42",
+        "kind": "community",
+        "scope": "한국어 버프·층별 등장 몹"
+      },
+      {
+        "label": "아라오지 · 11/9 인게임 기록",
+        "url": "https://www.araoji-game.com/entry/wuthering-waves191",
+        "kind": "community",
+        "scope": "버프 전체·잔향 4층·울림 4층·심연 1~4층 몹 화면 대조"
+      }
+    ],
+    "rules": "42시즌. 공식 일정 11/9~12/7. 몹은 교차 확인한 잔향·울림 4층과 심연 1~4층을 표시합니다. 정확한 리셋 시각은 게임 내 안내를 확인해 주세요.",
+    "buff": "잔향: 적 용융 저항 -10%. 변주 발동 시 자신 크리티컬 피해 +20%, 일반 공격 피해 보너스 +40%(18초, 재발동 시 시간 갱신).\n심연 1~2층: 적 전도·응결 저항 -10%, 용융·인멸 저항 +10%. 크리티컬 피해 +25%, 응결 피해 보너스 +30%.\n심연 3~4층: 전투 시작 60초 뒤 공격 명중 시 적 받는 최종 피해 +5%, 5초마다 +5%(최대 60%). 적 전체 속성 저항 +15%(전도·에코 어빌리티 피해 제외). 변주 발동 시 파티 최종 피해 +15%(20초), 전자 효과 부여 시 자신 최종 피해 +55%(20초), 합일 대응 시 자신 전도 최종 피해 +50%(20초). 자신의 에코 어빌리티 최종 피해 +50%.\n울림: 적 회절 저항 -10%. 피해를 입힐 때 적 방어력 25% 무시. 이상 효과가 부여된 적의 받는 피해 증폭 +20%.",
+    "stages": [
+      { "name": "잔향 4층", "mobs": "잔성 · 밀리너 / 음험한 백로" },
+      { "name": "심연 1층", "mobs": "크라운리스" },
+      { "name": "심연 2층", "mobs": "그린멜팅카멜레온 · 아이언후프 · 지옥불 기사" },
+      { "name": "심연 3층", "mobs": "추방자 장인 · 아즈즈 · 카피타네우스 · 백야 기사 · 시길룸" },
+      { "name": "심연 4층", "mobs": "돌아갈 곳이 없는 오류 · 애곡하는 아익스" },
+      { "name": "울림 4층", "mobs": "탄식의 고룡" }
+    ]
+  },
+  {
+    "id": "sea",
+    "icon": "🌊",
+    "name": "해역 (죽음의 노래와 바닷속 폐허)",
+    "period": 28,
+    "start": "2026-10-26",
+    "dataStart": "2026-10-26",
+    "dataEnd": "2026-11-23",
+    "verifiedAt": "2026-11-09",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "dataStatus": "corroborated",
+    "sources": [
+      {
+        "label": "KURO 3.7 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "kind": "official",
+        "scope": "일정만 확인 · 버프/몹 근거 아님"
+      },
+      {
+        "label": "Encore · 해역 23시즌",
+        "url": "https://api-v2.encore.moe/api/ko/whiwa/23",
+        "kind": "community",
+        "scope": "시즌 효과·진입 에너지·저항·등장 몹"
+      },
+      {
+        "label": "Encore · 허상을 비추는 등불",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500107",
+        "kind": "community",
+        "scope": "금색 증표 수치"
+      },
+      {
+        "label": "Encore · 영감이 샘솟은 정교한 기술",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500108",
+        "kind": "community",
+        "scope": "금색 증표 수치"
+      },
+      {
+        "label": "Encore · 영혼의 무게를 가늠하는 저울",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500109",
+        "kind": "community",
+        "scope": "금색 증표 수치"
+      },
+      {
+        "label": "아라오지 · 10/26 인게임 기록",
+        "url": "https://www.araoji-game.com/entry/wuthering-waves186",
+        "kind": "community",
+        "scope": "금색 증표 3종·9~11단계 저항 속성·12단계 몹 화면 대조"
+      },
+      {
+        "label": "일본 커뮤니티 위키 · 해역",
+        "url": "https://wikiwiki.jp/w-w/%E6%AD%BB%E3%81%AE%E6%AD%8C%E3%81%8C%E7%BA%8F%E3%81%86%E6%B5%B7%E3%81%AE%E5%BB%83%E5%A2%9F",
+        "kind": "community",
+        "scope": "현재 주기 공통 효과·추가 저항·12단계 효과·증표 제한 대조"
+      }
+    ],
+    "rules": "23시즌. 공식 일정 10/26~11/23. 금색 증표 3종과 공통 효과·9~11단계 저항을 교차 확인했습니다. 몹은 12단계 전후반을 표시합니다. 정확한 리셋 시각은 게임 내 안내를 확인해 주세요.",
+    "buff": "공통: 피해·처치로 연소 수치 충전. 가득 차면 타오르는 조수(30초)에 진입하며, 공격에 맞은 적의 받는 최종 피해 +60%(5초). 조화 소실 상태의 적에게 스킬 명중 시 조화도 파괴 피해 후 해당 상태 종료.\n금색 증표 3종(기본 사용 제한 각 2회):\n「허상을 비추는 등불」: 실드 획득 시 자신 용융 피해 보너스 +3%, 강공격 최종 피해 +2.5%(3초, 최대 15스택, 재획득 시 시간 갱신).\n「영감이 샘솟은 정교한 기술」: 전자 효과 부여 시 자신 최종 피해 +65%(20초). 합일 대응 시 자신 전도 최종 피해 +60%(20초).\n「영혼의 무게를 가늠하는 저울」: 조화 밀집·이탈 부여 후 자신 최종 피해 +40%(30초). 아군 조화도 파괴 시 파티 전체 속성 피해 보너스 +30%, 기류 추가 +30%(30초).\n9~11단계: 적 추가 속성 저항 +20%(9 용융 / 10 응결 / 11 인멸). 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.\n12단계 끝 없는 심연: 적 받는 최종 피해 +30%, 모든 증표 휴대 무제한. 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.",
+    "stages": [
+      { "name": "12단계 · 전반", "mobs": "미스터 매직 / 갈기늑대 · 눈꽃 / 페이 이그니스 / 심연의 위병" },
+      { "name": "12단계 · 후반", "mobs": "상강의 사냥꾼 · 글라디우스 귀족 · 페이 이그니스 · 심연의 위병" }
+    ]
+  },
+  {
+    "id": "matrix",
+    "icon": "🧩",
+    "name": "종말 매트릭스 · 위험한 경지의 강습",
+    "period": 36,
+    "start": "2026-10-07",
+    "dataStart": "2026-10-07",
+    "dataEnd": "2026-11-12",
+    "verifiedAt": "2026-11-09",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "dataStatus": "corroborated",
+    "sources": [
+      {
+        "label": "KURO 3.7 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "kind": "official",
+        "scope": "일정만 확인 · 버프/몹 근거 아님"
+      },
+      {
+        "label": "Encore · S2 단계3",
+        "url": "https://api-v2.encore.moe/api/ko/dpmatrix/8",
+        "kind": "community",
+        "scope": "회로 4종·적 순서·린네 추가 출전"
+      },
+      {
+        "label": "아라오지 · 10/13 인게임 기록",
+        "url": "https://www.araoji-game.com/entry/wuthering-waves184",
+        "kind": "community",
+        "scope": "회로 수치·지속시간·보스·린네 2회 출전 대조"
+      },
+      {
+        "label": "SAYO · 3.7 플레이 메모",
+        "url": "https://sayo-nyaa.tistory.com/2403",
+        "kind": "community",
+        "scope": "특이점 보스 4종과 미믹 진행 순서 대조"
+      }
+    ],
+    "rules": "제2 도전 주기 3단계(Encore ID 8). 공식 일정 10/7~11/12. 정확한 종료 시각과 다음 단계 일정은 미확인입니다. 안정 최대 3파티, 특이점 파티 수 제한 없음, 출전당 피로도 1. 서로 다른 공명자 간 동일 무기·에코 동시 사용 불가. 린네는 2회 출전 가능하며, 다른 공명자의 개별 강화 수치는 이 요약에 포함하지 않습니다.",
+    "buff": "공용 강화: 적 받는 최종 피해 +20%, 적 받는 일반 공격 최종 피해 +20%.\n이상 효과 강화: 이상 효과 부여 시 목표 받는 최종 피해 +25%, 받는 전도 최종 피해 추가 +30%(30초).\n기본 피해 강화: 에코 어빌리티 최종 피해 +40%. 합일 대응 시 자신 최종 피해 +55%(30초). 실드 획득 시 자신 최종 피해 +11%(최대 5스택, 2초, 퇴장 시 해제).\n조화도 파괴 강화: 조화도·이탈 부여 시 파티 전체 최종 피해 +25%(30초). 해킹·이탈 부여 시 자신 최종 피해 +30%(30초).",
+    "stages": [
+      { "name": "안정 · 등장 순서", "mobs": "지옥불 기사 → 봉정계유 → 크라운리스 → 하늘의 기관 인형 · 겁살" },
+      { "name": "특이점 · 반복 순서", "mobs": "지옥불 기사 → 봉정계유 → 크라운리스 → 하늘의 기관 인형 · 겁살 → 매트릭스 미믹" },
+      { "name": "보스 속성 저항", "mobs": "지옥불 기사: 용융 / 봉정계유: 응결 / 크라운리스: 인멸 / 하늘의 기관 인형 · 겁살: 기류" }
     ]
   }
 ];
@@ -875,7 +1026,8 @@ function normalizeStateData(input, { strict = false } = {}) {
     const legacyDefaults = sourceSchemaVersion < 4 ? LEGACY_CONTENT_DEFAULTS_V3
       : sourceSchemaVersion < 5 ? LEGACY_CONTENT_DEFAULTS_V4
       : sourceSchemaVersion < 6 ? LEGACY_CONTENT_DEFAULTS_V5
-      : sourceSchemaVersion < 7 ? LEGACY_CONTENT_DEFAULTS_V6 : LEGACY_CONTENT_DEFAULTS_V9;
+      : sourceSchemaVersion < 7 ? LEGACY_CONTENT_DEFAULTS_V6
+      : sourceSchemaVersion < 10 ? LEGACY_CONTENT_DEFAULTS_V9 : LEGACY_CONTENT_DEFAULTS_V10;
     const legacy = legacyDefaults.find(content => content.id === def.id);
     const nameValue = contentFieldValue(item, def, legacy, 'name', sourceSchemaVersion);
     const periodValue = contentFieldValue(item, def, legacy, 'period', sourceSchemaVersion);

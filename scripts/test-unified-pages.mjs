@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(new URL('../nikke/package.json', import.meta.url))('playwright-core');
 const artifact = fileURLToPath(new URL('../.pages/', import.meta.url));
-const base = new URL('https://prayzero.github.io/Wuthering-Waves/');
+const base = new URL('https://prayzero.github.io/subgame/');
 const live = process.argv.includes('--live');
 const keys = { wuwa: 'wuwa-planner-v1', nikke: 'nikke-overload-archive:roster:v1' };
 const types = {
@@ -78,7 +78,7 @@ try {
   const context = await browser.newContext({
     viewport: { width: 320, height: 800 }, locale: 'ko-KR', serviceWorkers: 'block',
     storageState: { cookies: [], origins: [{ origin: base.origin, localStorage: [
-      { name: keys.wuwa, value: JSON.stringify({ schemaVersion: 10, owned: { jiyan: true },
+      { name: keys.wuwa, value: JSON.stringify({ schemaVersion: 11, owned: { jiyan: true },
         characterProgress: { jiyan: { level90: true, sequence: 2, signatureWeapon: true } } }) },
       { name: keys.nikke, value: JSON.stringify({ version: 1, ownedIds: ['2536'] }) },
     ] }] },
@@ -203,7 +203,7 @@ try {
   await timedPage.clock.fastForward(Date.parse('2026-12-21T13:00:01+09:00') - await timedPage.evaluate(() => Date.now()));
   await choice.waitFor({ state: 'hidden' });
   await secondPhase.waitFor({ state: 'hidden' });
-  assert.match(await timedPage.locator('.nikke .card-pickup:visible').innerText(), /키리[\s\S]*12\.31 23:59까지/);
+  assert.match(await timedPage.locator('.nikke .card-pickup:visible').innerText(), /키리[\s\S]*12\.31 23:59:59까지/);
   await timedContext.close();
   assert.deepEqual(issues, []);
   console.log('Unified Pages passed: game switching, saved rosters, shared theme, mobile layout, old hub bookmarks and single-project assets.');

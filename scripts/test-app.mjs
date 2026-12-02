@@ -107,6 +107,7 @@ vm.runInContext(`${dataSource}\n${appSource}\n;globalThis.__qa = {
   getV5ContentDefaults: () => clone(LEGACY_CONTENT_DEFAULTS_V5),
   getV6ContentDefaults: () => clone(LEGACY_CONTENT_DEFAULTS_V6),
   getV9ContentDefaults: () => clone(LEGACY_CONTENT_DEFAULTS_V9),
+  getV10ContentDefaults: () => clone(LEGACY_CONTENT_DEFAULTS_V10),
   replaceContentDefaults: value => {
     CONTENT_DEFAULTS.splice(0, CONTENT_DEFAULTS.length, ...clone(value));
   }
@@ -176,7 +177,7 @@ const migratedV3Contents = app.normalizeStateData({
   parties: [],
   contents: legacyContentDefaults,
 });
-assert.equal(migratedV3Contents.schemaVersion, 10, 'v3 저장 데이터 스키마 갱신');
+assert.equal(migratedV3Contents.schemaVersion, 11, 'v3 저장 데이터 스키마 갱신');
 assert.equal(JSON.stringify(migratedV3Contents.contents), JSON.stringify(refreshedContentDefaults),
   '수정하지 않은 v3 컨텐츠 기본값을 최신 기본값으로 갱신');
 
@@ -209,7 +210,7 @@ const migratedV4Contents = app.normalizeStateData({
   contents: v4ContentDefaults,
   owned: { jingran: true },
 });
-assert.equal(migratedV4Contents.schemaVersion, 10, 'v4 저장 데이터 스키마 갱신');
+assert.equal(migratedV4Contents.schemaVersion, 11, 'v4 저장 데이터 스키마 갱신');
 assert.equal(migratedV4Contents.owned.jingran, true, '컨텐츠 갱신 시 보유 캐릭터 보존');
 assert.equal(JSON.stringify(migratedV4Contents.contents), JSON.stringify(refreshedContentDefaults),
   '수정하지 않은 v4 컨텐츠 기본값을 최신 기본값으로 갱신');
@@ -320,11 +321,12 @@ const withoutContentAndSchema = value => JSON.parse(JSON.stringify(value), (key,
   ['contents', 'schemaVersion'].includes(key) ? undefined : item);
 const plainContent = value => JSON.parse(JSON.stringify(value));
 const preservedRecordFields = ['name', 'period', 'start', 'rules', 'buff', 'stages', 'dataStart', 'dataEnd'];
-for (const version of [7, 8, 9]) {
-  const source = { ...plainContent(preservedV9User), schemaVersion: version, contents: plainContent(publishedV9Defaults) };
+for (const version of [7, 8, 9, 10]) {
+  const baselineDefaults = version === 10 ? app.getV10ContentDefaults() : publishedV9Defaults;
+  const source = { ...plainContent(preservedV9User), schemaVersion: version, contents: plainContent(baselineDefaults) };
   const before = JSON.stringify(source);
   const refreshed = app.normalizeStateData(source, { strict: true });
-  assert.equal(refreshed.schemaVersion, 10, `v${version}→v10 스키마`);
+  assert.equal(refreshed.schemaVersion, 11, `v${version}→v11 스키마`);
   assert.deepEqual(plainContent(refreshed.contents), plainContent(novemberFixtureDefaults), `v${version} 미수정 게시 자료 전체 갱신`);
   assert.deepEqual(withoutContentAndSchema(refreshed), withoutContentAndSchema(preservedV9User), `v${version} 육성·돌파·전무·보유·편성·일정·뽑기·재화 보존`);
   assert.equal(JSON.stringify(source), before, `v${version} 가져오기 원본을 변경하지 않음`);
@@ -347,8 +349,8 @@ for (const version of [7, 8, 9]) {
     ['명시적 빈 출처 목록', { sources: [] }],
   ];
   for (const [label, patch] of editedCases) {
-    const edited = { ...plainContent(publishedV9Defaults[0]), ...patch };
-    const changedInput = { ...source, contents: [edited, ...plainContent(publishedV9Defaults.slice(1))] };
+    const edited = { ...plainContent(baselineDefaults[0]), ...patch };
+    const changedInput = { ...source, contents: [edited, ...plainContent(baselineDefaults.slice(1))] };
     const changed = app.normalizeStateData(changedInput, { strict: true });
     for (const field of preservedRecordFields) {
       assert.equal(JSON.stringify(changed.contents[0][field]), JSON.stringify(edited[field]), `v${version}/${label}: ${field} 원래 자료와 기간 보존`);

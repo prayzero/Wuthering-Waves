@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-운영 경로는 `/Wuthering-Waves/nikke/`이며 상위 저장소의 Pages 배포에 포함됩니다. 프로덕션 정적 빌드는 `npm run build`로 생성되며 결과물은 `dist/client/` 폴더에 저장됩니다.
+운영 경로는 `/subgame/nikke/`이며 상위 저장소의 Pages 배포에 포함됩니다. 프로덕션 정적 빌드는 `npm run build`로 생성되며 결과물은 `dist/client/` 폴더에 저장됩니다.
 
 ## 품질·보안 검사
 

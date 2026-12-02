@@ -12,7 +12,19 @@ const minuteFormat = new Intl.DateTimeFormat("ko-KR", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 const dayFormat = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" });
-const banners = schedule.banners.map(banner => ({
+type RecruitmentBanner = {
+  nameKo: string;
+  role: string;
+  startsAt: string | null;
+  startsAfterMaintenanceOn?: string;
+  activeConfirmedAt?: string;
+  confirmationSource?: string;
+  endsAt: string;
+  endPrecision?: "minute" | "second";
+  source: string;
+};
+
+const banners = (schedule.banners as RecruitmentBanner[]).map(banner => ({
   ...banner,
   start: Date.parse(banner.startsAt ?? banner.activeConfirmedAt ?? ""),
   end: Date.parse(banner.endsAt) + 1000,

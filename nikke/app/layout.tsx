@@ -4,7 +4,7 @@ import rosterJson from "./roster.json";
 
 const rosterCount = rosterJson.length;
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prayzero.github.io/Wuthering-Waves/nikke";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prayzero.github.io/subgame/nikke";
 const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX ?? "";
 const canonicalUrl = new URL(`${siteUrl.replace(/\/+$/, "")}/`);
 const deploymentRoot = assetPrefix

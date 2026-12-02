@@ -1,7 +1,7 @@
 /* ================================================================
    WuWa 픽업 플래너 — 정적 데이터
    캐릭터 로스터 / 역대 픽업 배너 / 확률 모델 상수
-   기준일: 2026-11-09 (3.7 후반 재확인 · 3.8 공식 예고)
+   기준일: 2026-12-02 (3.8 전반·선택형·후반 확정 · 해역 24시즌 · 매트릭스 S2 단계4)
    ================================================================ */
 
 // 속성 정의 (게임 내 고유 색상)
@@ -160,7 +160,9 @@ const BANNERS = [
     note: '캐릭터·무기 각각 택1. 같은 종류의 선택형 모집끼리 천장을 이월합니다.' },
   { ver: '3.8', phase: '후반', start: '2026-12-03', startAt: '2026-12-03T11:00:00+09:00',
     end: '2026-12-21', endAt: '2026-12-21T12:59:59.999+09:00', pickup: [], rerun: ['xuanling', 'suisui', 'hiyuki'],
-    sourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8436623' },
+    fourStars: ['danjin', 'baizhi', 'yuanwu'], fourStarWeapons: ['야귀의 신념', '판타지 변주', '천공의 역행'],
+    sourceUrl: 'https://game.naver.com/lounge/WutheringWaves/board/detail/8436623',
+    note: 'KR 인게임 공식 공지(50638·50641) 기준 4성 공명자·무기 확정 (2026-12-02 확인)' },
 ];
 
 // 캐릭터명 변경 전 기록과의 호환용 (현 표기 → 예전 표기 목록)
@@ -304,7 +306,7 @@ const WEEKLY_BOSS_MATS = {
   '기억 속 금빛 (Gold in Memory)':             '시길룸 (3.1 라하이로이)',
   '되묻는 우리 (We Who Question)':             '주간 보스 데니아 (3.3)',
   '하늘길 유리의 마음 (Skyward Glazed Heart)': '천괴중루 (3.5)',
-  'Remnant of the Wheel': '보스명·한국어 명칭 확인 필요 (3.7 공식 육성 가이드)',
+  '천연륜 잔해 (Remnant of the Wheel)':        '태초의 여우의 별자리 · 연율 형태 (3.7)',
 };
 
 // 캐릭터별 스킬 재료 [단조 세트, 몹 드랍, 주간 보스 재료] — Game8 검증 데이터
@@ -346,9 +348,9 @@ const CHAR_MATS = {
   suisui:      ['string',     'autopuppet', '하늘길 유리의 마음 (Skyward Glazed Heart)'],
   qingxiao:    ['polarizer',  'autopuppet', '되묻는 우리 (We Who Question)'],
   jingran:     ['crystal',    'whisperin',  '하늘길 유리의 마음 (Skyward Glazed Heart)'],
-  // 3.7 공식 영문 가이드의 소재 표를 직접 확인했습니다. 신규 명칭은 임의 번역하지 않습니다.
-  hsin:        ['string',     'autopuppet', 'Remnant of the Wheel'],
-  suoming:     ['polarizer',  'howler',     'Remnant of the Wheel'],
+  // 3.7 공식 영문 가이드 및 Encore KR DB(item 41400354) 대조 확인 (2026-12-02)
+  hsin:        ['string',     'autopuppet', '천연륜 잔해 (Remnant of the Wheel)'],
+  suoming:     ['polarizer',  'howler',     '천연륜 잔해 (Remnant of the Wheel)'],
   rover:       ['drip',       'whisperin',  '끊임없는 파괴 (Unending Destruction)'], // 회절 기준 (인멸: Dreamless Feather, 기류: When Irises Bloom)
   calcharo:    ['residue',    'ring',       '비문 고종 (Monument Bell)'],
   lingyang:    ['cadence',    'whisperin',  '끊임없는 파괴 (Unending Destruction)'],
@@ -454,8 +456,8 @@ const ASC_MATS = {
   suisui:      ['노을을 헤엄치는 비단 잉어', '화염에 새겨진 정의'],
   qingxiao:    ['백은 칼날', '가짜 선인의 한숨'],
   jingran:     ['노을빛 구름 깃털', '가짜 선인의 한숨'],
-  hsin:        ['Bloom of Hearkening', "Solidarity's Loneflame"],
-  suoming:     ['Miasmic Branch', "Forged Empyrean's Sigh"],
+  hsin:        ['염원을 기울인 꽃', '화염에 새겨진 정의'],
+  suoming:     ['악장의 흔적이 남은 그루터기', '가짜 선인의 한숨'],
   rover:       ['공작화', '신비한 암호'], // Mysterious Code
   calcharo:    ['붓꽃', '번개의 성핵'],
   lingyang:    ['구름버섯', '음향의 성핵'],
@@ -474,7 +476,7 @@ const ASC_MATS = {
   lumi:        ['검은 연꽃', '번개의 성핵'],
   youhu:       ['보라색 산호', '고요한 위상'],
   buling:      ['공작화', '오염된 꼭두각시 왕관'],
-  "lily": ["Reverie Lily","태양을 노리는 손끝"],
+  "lily": ["꿈결 백합","태양을 노리는 손끝"],
 };
 
 // 돌파 공통 수량 (0→6돌파, Lv.90 상한 기준 — 인게임 확인)
@@ -515,8 +517,8 @@ const WAVEPLATE_FARMING = {
    엔드 컨텐츠 (탑 / 해역 / 매트릭스) 기본값
    주기·버프·몹은 게임 내 로테이션에 맞춰 직접 수정해서 사용
    ================================================================ */
-/* 2026-10-23: 일정은 공식 KR 이벤트 노트, 버프·몹은 비공식 DB와 실플레이 자료를 교차 확인.
-   출처별 확인 범위: sources 및 docs/content-sources-2026-10-23.md.
+/* 2026-12-02: 일정은 공식 KR 3.8 이벤트 노트(50648), 버프·몹은 비공식 DB(Encore)와
+   커뮤니티 위키(wikiwiki.jp)를 교차 확인. 출처별 확인 범위: sources 및 docs/content-sources-2026-12-02.md.
    dataEnd는 일자 단위 표시 경계이며, 실제 리셋 시각 확정값이 아닙니다. */
 const CONTENT_DEFAULTS = [
   {
@@ -527,13 +529,13 @@ const CONTENT_DEFAULTS = [
     "start": "2026-11-09",
     "dataStart": "2026-11-09",
     "dataEnd": "2026-12-07",
-    "verifiedAt": "2026-11-09",
-    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "verifiedAt": "2026-12-02",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
     "dataStatus": "corroborated",
     "sources": [
       {
-        "label": "KURO 3.7 이벤트 노트",
-        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "label": "KURO 3.8 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
         "kind": "official",
         "scope": "일정만 확인 · 버프/몹 근거 아님"
       },
@@ -584,66 +586,60 @@ const CONTENT_DEFAULTS = [
     "icon": "🌊",
     "name": "해역 (죽음의 노래와 바닷속 폐허)",
     "period": 28,
-    "start": "2026-10-26",
-    "dataStart": "2026-10-26",
-    "dataEnd": "2026-11-23",
-    "verifiedAt": "2026-11-09",
-    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "start": "2026-11-23",
+    "dataStart": "2026-11-23",
+    "dataEnd": "2026-12-21",
+    "verifiedAt": "2026-12-02",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
     "dataStatus": "corroborated",
     "sources": [
       {
-        "label": "KURO 3.7 이벤트 노트",
-        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "label": "KURO 3.8 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
         "kind": "official",
         "scope": "일정만 확인 · 버프/몹 근거 아님"
       },
       {
-        "label": "Encore · 해역 23시즌",
-        "url": "https://api-v2.encore.moe/api/ko/whiwa/23",
+        "label": "Encore · 해역 24시즌",
+        "url": "https://api-v2.encore.moe/api/ko/whiwa/24",
         "kind": "community",
-        "scope": "시즌 효과·진입 에너지·저항·등장 몹"
+        "scope": "시즌 효과·진입 에너지·9~11단계 저항·12단계 등장 몹"
       },
       {
-        "label": "Encore · 허상을 비추는 등불",
-        "url": "https://api-v2.encore.moe/api/ko/item/71500107",
+        "label": "Encore · 저편을 비추는 맑은 거울",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500111",
         "kind": "community",
         "scope": "금색 증표 수치"
       },
       {
         "label": "Encore · 영감이 샘솟은 정교한 기술",
-        "url": "https://api-v2.encore.moe/api/ko/item/71500108",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500112",
         "kind": "community",
         "scope": "금색 증표 수치"
       },
       {
-        "label": "Encore · 영혼의 무게를 가늠하는 저울",
-        "url": "https://api-v2.encore.moe/api/ko/item/71500109",
+        "label": "Encore · 긴 밤을 밝히는 횃불",
+        "url": "https://api-v2.encore.moe/api/ko/item/71500113",
         "kind": "community",
         "scope": "금색 증표 수치"
-      },
-      {
-        "label": "아라오지 · 10/26 인게임 기록",
-        "url": "https://www.araoji-game.com/entry/wuthering-waves186",
-        "kind": "community",
-        "scope": "금색 증표 3종·9~11단계 저항 속성·12단계 몹 화면 대조"
       },
       {
         "label": "일본 커뮤니티 위키 · 해역",
         "url": "https://wikiwiki.jp/w-w/%E6%AD%BB%E3%81%AE%E6%AD%8C%E3%81%8C%E7%BA%8F%E3%81%86%E6%B5%B7%E3%81%AE%E5%BB%83%E5%A2%9F",
         "kind": "community",
-        "scope": "현재 주기 공통 효과·추가 저항·12단계 효과·증표 제한 대조"
+        "scope": "11/23~12/21 24시즌 주기·금색 증표·저항 속성 대조"
       }
     ],
-    "rules": "23시즌. 공식 일정 10/26~11/23. 금색 증표 3종과 공통 효과·9~11단계 저항을 교차 확인했습니다. 몹은 12단계 전후반을 표시합니다. 정확한 리셋 시각은 게임 내 안내를 확인해 주세요.",
-    "buff": "공통: 피해·처치로 연소 수치 충전. 가득 차면 타오르는 조수(30초)에 진입하며, 공격에 맞은 적의 받는 최종 피해 +60%(5초). 조화 소실 상태의 적에게 스킬 명중 시 조화도 파괴 피해 후 해당 상태 종료.\n금색 증표 3종(기본 사용 제한 각 2회):\n「허상을 비추는 등불」: 실드 획득 시 자신 용융 피해 보너스 +3%, 강공격 최종 피해 +2.5%(3초, 최대 15스택, 재획득 시 시간 갱신).\n「영감이 샘솟은 정교한 기술」: 전자 효과 부여 시 자신 최종 피해 +65%(20초). 합일 대응 시 자신 전도 최종 피해 +60%(20초).\n「영혼의 무게를 가늠하는 저울」: 조화 밀집·이탈 부여 후 자신 최종 피해 +40%(30초). 아군 조화도 파괴 시 파티 전체 속성 피해 보너스 +30%, 기류 추가 +30%(30초).\n9~11단계: 적 추가 속성 저항 +20%(9 용융 / 10 응결 / 11 인멸). 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.\n12단계 끝 없는 심연: 적 받는 최종 피해 +30%, 모든 증표 휴대 무제한. 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.",
+    "rules": "24시즌. 공식 일정 11/23~12/21. 금색 증표 3종과 공통 효과·9~11단계 저항·12단계 전후반 몹을 교차 확인했습니다. 정확한 리셋 시각은 게임 내 안내를 확인해 주세요.",
+    "buff": "공통: 피해·처치로 연소 수치 충전. 가득 차면 타오르는 조수(30초)에 진입하며, 공격에 맞은 적의 받는 최종 피해 +60%(5초). 조화 소실 상태의 적에게 스킬 명중 시 조화도 파괴 피해 후 해당 상태 종료.\n금색 증표 3종(기본 사용 제한 각 2회):\n「저편을 비추는 맑은 거울」: 암흑 효과 추가 시 입히는 최종 피해 +60%(15초).\n「영감이 샘솟은 정교한 기술」: 전자 효과 추가 시 자신 최종 피해 +65%(20초). 합일 대응 시 자신 전도 최종 피해 +60%(20초).\n「긴 밤을 밝히는 횃불」: 기류 최종 피해 +35%, 적이 받는 에코 어빌리티 최종 피해 +30%.\n9~11단계: 적 추가 속성 저항 +20%(9 전도 / 10 응결 / 11 기류). 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.\n12단계 끝 없는 심연: 적 받는 최종 피해 +30%, 모든 증표 휴대 무제한. 진입 시 전반 협주 에너지 100%, 후반 공명 에너지 100%.",
     "stages": [
       {
         "name": "12단계 · 전반",
-        "mobs": "미스터 매직 / 갈기늑대 · 눈꽃 / 페이 이그니스 / 심연의 위병"
+        "mobs": "칵찰찰 · 조각상을 재구성하는 돌멩이 · 오열하는 전사 · 유령 인형"
       },
       {
         "name": "12단계 · 후반",
-        "mobs": "상강의 사냥꾼 · 글라디우스 귀족 · 페이 이그니스 · 심연의 위병"
+        "mobs": "바위거미 S4형 · 불굴의 호위 · 오열하는 전사 · 유령 인형"
       }
     ]
   },
@@ -651,53 +647,47 @@ const CONTENT_DEFAULTS = [
     "id": "matrix",
     "icon": "🧩",
     "name": "종말 매트릭스 · 위험한 경지의 강습",
-    "period": 36,
-    "start": "2026-10-07",
-    "dataStart": "2026-10-07",
-    "dataEnd": "2026-11-12",
-    "verifiedAt": "2026-11-09",
-    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+    "period": 33,
+    "start": "2026-11-19",
+    "dataStart": "2026-11-19",
+    "dataEnd": "2026-12-22",
+    "verifiedAt": "2026-12-02",
+    "sourceUrl": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
     "dataStatus": "corroborated",
     "sources": [
       {
-        "label": "KURO 3.7 이벤트 노트",
-        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/FPYtMsiebdOVEMDU.jpg",
+        "label": "KURO 3.8 이벤트 노트",
+        "url": "https://aki-gm-resources-back.aki-game.net/notice/image/QqJjjMXtyaiAffHt.jpg",
         "kind": "official",
         "scope": "일정만 확인 · 버프/몹 근거 아님"
       },
       {
-        "label": "Encore · S2 단계3",
-        "url": "https://api-v2.encore.moe/api/ko/dpmatrix/8",
+        "label": "Encore · S2 단계4",
+        "url": "https://api-v2.encore.moe/api/ko/dpmatrix/9",
         "kind": "community",
-        "scope": "회로 4종·적 순서·린네 추가 출전"
+        "scope": "회로 4종·보스 순서·속성 저항·루실라 추가 출전"
       },
       {
-        "label": "아라오지 · 10/13 인게임 기록",
-        "url": "https://www.araoji-game.com/entry/wuthering-waves184",
+        "label": "일본 커뮤니티 위키 · 종말 매트릭스",
+        "url": "https://wikiwiki.jp/w-w/%E7%B5%82%E7%84%89%E3%83%9E%E3%83%88%E3%83%AA%E3%82%AF%E3%82%B9",
         "kind": "community",
-        "scope": "회로 수치·지속시간·보스·린네 2회 출전 대조"
-      },
-      {
-        "label": "SAYO · 3.7 플레이 메모",
-        "url": "https://sayo-nyaa.tistory.com/2403",
-        "kind": "community",
-        "scope": "특이점 보스 4종과 미믹 진행 순서 대조"
+        "scope": "11/19~12/22 S2 단계4 일정·보스·루실라 2회 출전·회로 수치 대조"
       }
     ],
-    "rules": "제2 도전 주기 3단계(Encore ID 8). 공식 일정 10/7~11/12. 정확한 종료 시각과 다음 단계 일정은 미확인입니다. 안정 최대 3파티, 특이점 파티 수 제한 없음, 출전당 피로도 1. 서로 다른 공명자 간 동일 무기·에코 동시 사용 불가. 린네는 2회 출전 가능하며, 다른 공명자의 개별 강화 수치는 이 요약에 포함하지 않습니다.",
-    "buff": "공용 강화: 적 받는 최종 피해 +20%, 적 받는 일반 공격 최종 피해 +20%.\n이상 효과 강화: 이상 효과 부여 시 목표 받는 최종 피해 +25%, 받는 전도 최종 피해 추가 +30%(30초).\n기본 피해 강화: 에코 어빌리티 최종 피해 +40%. 합일 대응 시 자신 최종 피해 +55%(30초). 실드 획득 시 자신 최종 피해 +11%(최대 5스택, 2초, 퇴장 시 해제).\n조화도 파괴 강화: 조화도·이탈 부여 시 파티 전체 최종 피해 +25%(30초). 해킹·이탈 부여 시 자신 최종 피해 +30%(30초).",
+    "rules": "제2 도전 주기 4단계(Encore ID 9). 공식 일정 11/19~12/22. 안정 최대 3파티, 특이점 파티 수 제한 없음, 출전당 피로도 1. 서로 다른 공명자 간 동일 무기·에코 동시 사용 불가. 루실라는 추가 피로도를 보유해 2회 출전 가능하며, 개별 공명자 강화 수치는 이 요약에 포함하지 않습니다.",
+    "buff": "공용 강화: 적 받는 최종 피해 +20%, 적 받는 공명 해방 최종 피해 +20%.\n이상 효과 강화: 이상 효과 추가 시 목표 받는 최종 피해 +25%(30초), 적 받는 서리 효과 최종 피해 +80%.\n기본 피해 강화: 실드 획득 시 최종 피해 +25%(2초). 에코 어빌리티 최종 피해 +65%. 합일 대응 시 자신 최종 피해 +55%(30초).\n조화도 파괴 강화: 조화도 · 이탈 추가 시 파티 전체 최종 피해 +25%(30초). 조화 파동 피해 후 최종 피해 +30%(30초).",
     "stages": [
       {
         "name": "안정 · 등장 순서",
-        "mobs": "지옥불 기사 → 봉정계유 → 크라운리스 → 하늘의 기관 인형 · 겁살"
+        "mobs": "폭주의 고릴라 → 데니아 → 크라운리스 → 시길룸"
       },
       {
         "name": "특이점 · 반복 순서",
-        "mobs": "지옥불 기사 → 봉정계유 → 크라운리스 → 하늘의 기관 인형 · 겁살 → 매트릭스 미믹"
+        "mobs": "폭주의 고릴라 → 데니아 → 크라운리스 → 시길룸 → 매트릭스 미믹"
       },
       {
         "name": "보스 속성 저항",
-        "mobs": "지옥불 기사: 용융 / 봉정계유: 응결 / 크라운리스: 인멸 / 하늘의 기관 인형 · 겁살: 기류"
+        "mobs": "폭주의 고릴라: 기류 / 데니아: 용융 / 크라운리스: 인멸 / 시길룸: 회절"
       }
     ]
   }
